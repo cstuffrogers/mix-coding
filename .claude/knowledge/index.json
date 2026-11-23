@@ -1,0 +1,54 @@
+{
+  "version": "1.0.0",
+  "last_updated": "2026-06-30T12:00:00Z",
+  "entries": [
+    {
+      "id": "KNOW-001",
+      "title": "系统架构",
+      "category": "architecture",
+      "content": "三层架构: 交互层(Scene引擎+CLI) → 能力层(Service) → 运行时层(AI+MCP+工具). Scene JSON 在 .claude/scenes/, 通过 node claude-scene/src/index.js start <scene> 触发."
+    },
+    {
+      "id": "KNOW-002",
+      "title": "多平台策略",
+      "category": "architecture",
+      "content": "Claude Code 用 .claude/commands/*.md (33 个), Codex/ZCode/pi 各自 .xxx/ 目录 + AGENTS.md 入口. 共享资源在 .claude/ (scenes/skills/rules/memory). 环境变量: CLAUDECODE/CODEX/ZCODE/AI_AGENT; opencode 已退役 (2026-07-01, 仅保留 OPENCODE=1 识别)."
+    },
+    {
+      "id": "KNOW-003",
+      "title": "命名规范",
+      "category": "conventions",
+      "content": "变量/函数: camelCase. 类/接口: PascalCase. 常量: UPPER_SNAKE_CASE. 文件: kebab-case. 一个文件一个主要导出. 测试文件: *.test.js 在同目录."
+    },
+    {
+      "id": "KNOW-004",
+      "title": "核心规则",
+      "category": "conventions",
+      "content": "决策阶梯: YAGNI → 标准库 → 原生 → 已安装依赖 → 一行 → 最少代码. 改后边界: ≤±50行·0新依赖·复杂度≤130%·测试/基准/质量全过(失败自动回滚)."
+    },
+    {
+      "id": "KNOW-005",
+      "title": "CodeGuardian 边界",
+      "category": "quality",
+      "content": ".codeguardian.yaml: max 1 opt round, 5000 tokens, 30s timeout, ±50 line delta, 0 new deps, 5% perf gain min, 130% complexity cap, 80% coverage min, human review required."
+    },
+    {
+      "id": "KNOW-006",
+      "title": "Review 工作流",
+      "category": "workflow",
+      "content": "5层审查: Layer1 ESLint → Layer2 react-doctor → Layer3 Playwright → Layer4 AI语义 → Layer5 聚合报告. 路径: .claude/commands/review.md (33步)."
+    },
+    {
+      "id": "KNOW-007",
+      "title": "记忆系统",
+      "category": "workflow",
+      "content": "auto-memory: ~/.claude/.../memory/*.md + MEMORY.md 索引, 用户画像/偏好/项目事实, 自动保存. 会话内规划用 plan.md/findings.md/progress.md."
+    },
+    {
+      "id": "KNOW-008",
+      "title": "Scene 引擎",
+      "category": "architecture",
+      "content": "29个场景在 .claude/scenes/. 启动: node src/index.js start <sceneID> --auto [params]. 场景可链式调用 (分析→设计→审查→发布)."
+    }
+  ]
+}

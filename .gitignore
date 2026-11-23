@@ -1,0 +1,137 @@
+node_modules/
+dist/
+build/
+.gptscript-cache/
+
+# 环境变量（包含密钥，禁止提交）
+.env
+.env.local
+.env.*.local
+
+# 本地凭据文件永不入库（模板 codewhale-config.toml 只放占位符）
+codewhale-config.local.toml
+*.local.toml
+.codewhale/
+
+# 日志
+*.log
+npm-debug.log*
+
+# IDE
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 测试
+coverage/
+
+# jvn
+.agents
+.specify
+constitution.md
+reports/
+
+# 项目数据缓存（不提交）
+.codegraph/
+.ruff_cache/
+.pytest_cache/
+.understand-anything/
+# 审计脚本留下的陈旧缓存：曾经把幽灵动作 state-audit 喂进过审计报告
+claude-scene/.express-sec-audit-cache.json
+claude-scene/express-sec-audit-*.txt
+# 场景统计的旧文本转储：键是中文显示名，场景增删后必然漂移（真值走 scripts/scenes-stats.json）
+scripts/scenes-stats-utf8.txt
+
+# 敏感文件（密钥和凭证，禁止提交）
+*.pem
+*.key
+*.pfx
+*.p12
+credentials.json
+service-account*.json
+id_rsa*
+
+# 临时文件/大文件
+
+*.zip
+*.tar.gz
+*.doc
+.huashu-extract/
+.visual-baselines/
+.mcp/
+
+# 预编译工具/二进制（非源码，不提交）
+codegraph-win32-x64/
+
+# 外部仓库（独立项目，不提交到本仓库）
+open-design/
+
+# 已归档的备份目录（保留在 e:\auto-coding\archive\）
+.claude/.backup/
+.claude/.claude-flow/
+
+# Compiled binaries (rebuild from source via `go build`)
+.claude/tools/lobstertrap.exe
+.claude/tools/lobstertrap
+# 这两个目录是 handler 运行时 `git clone` 出来的第三方仓库（llm-proxy-audit 的
+# lobstertrap / agent-egress-bench），自带 .git。曾经被当成 submodule 记进 index，
+# 结果提交时报 `invalid object ... for 'cmd/inspect.go'`：gitlink 指向的 commit
+# 根本不在本仓库对象库里。克隆产物一律不入库，需要时重跑 handler 即可。
+.claude/tools/lobstertrap-src/
+.claude/tools/agent-egress-bench/
+
+# MemPalace per-project files (issue #185)
+mempalace.yaml
+entities.json
+
+# Runtime state files
+.claude/scheduled_tasks.json
+.claude/scheduled_tasks.lock
+
+# Python cache
+__pycache__/
+
+# CodeGuardian 优化产物
+.codeguardian/
+
+# 个人参考文档（非项目文档）
+3.md
+AI辅助Web与移动端开发完整问题清单.md
+Claude_Code_全自动驾驶系统_融合版.md
+加入新skill.md
+前后端一致性问题.md
+
+# 自动生成的分析文件（含机器特定路径）
+claude-scene/.claude/test-gaps.json
+
+# express-sec-audit 缓存和报告（自动生成，不应提交）
+express-sec-audit-*.txt
+.express-sec-audit-cache.json
+clearible-report.mdx
+
+# === Claude Code 项目级配置（私密，不提交） ===
+.claude/settings.local.json
+.claude/settings.json
+.claudeignore
+
+# === od-craft 设计规则（按需手动 Read，不自动加载） ===
+.claude/rules/od-craft/
+.local/agent-work/
+rimg.jpg
+ta.md
+test_llm_fix.db
+
+# percho UI plugins (user-local, not project code)
+.claude/memory/claude-scene/.claude/
+
+# 场景运行产物（每次 review 生成，不入库）
+.claude/reviews/
+.claude/infographics/
+.claude/logs/
+.claude/memory/
+claude-scene/.claude/
+
+# CRAP 门禁的中间快照（crapper 生成，重新跑会重建，不入库）
+claude-scene/.metrics/

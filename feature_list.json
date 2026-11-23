@@ -1,0 +1,211 @@
+{
+  "$schema": ".claude/harness-templates/feature_list.schema.json",
+  "project": "Mix-Coding System",
+  "version": "1.0.0",
+  "last_updated": "2026-11-23",
+  "wip_limit": 1,
+  "features": [
+    {
+      "id": "F001",
+      "name": "Harness State Files",
+      "description": "Create feature_list.json, progress.md, DECISIONS.md for state tracking",
+      "status": "done",
+      "priority": "critical",
+      "definition_of_done": [
+        "feature_list.json exists with at least 1 feature entry",
+        "progress.md has initial session entries",
+        "DECISIONS.md has at least 3 ADR entries"
+      ],
+      "assigned_scene": "/feature"
+    },
+    {
+      "id": "F002",
+      "name": "CI/CD Pipeline",
+      "description": "GitHub Actions CI workflow: lint → test → coverage → build",
+      "status": "done",
+      "priority": "high",
+      "definition_of_done": [
+        ".github/workflows/ci.yml exists",
+        "Workflow runs lint, test on push and PR to main"
+      ],
+      "assigned_scene": "/cicd"
+    },
+    {
+      "id": "F003",
+      "name": "Knowledge Index",
+      "description": "Populate .claude/knowledge/index.json with project knowledge entries",
+      "status": "done",
+      "priority": "high",
+      "definition_of_done": [
+        "index.json contains at least 5 knowledge entries",
+        "Entries cover architecture, conventions, tools"
+      ],
+      "assigned_scene": "/feature"
+    },
+    {
+      "id": "F004",
+      "name": "AGENTS.md + Init + Husky",
+      "description": "Upgrade AGENTS.md to full Harness guide, create init.sh, integrate into scripts, extend husky",
+      "status": "done",
+      "priority": "high",
+      "definition_of_done": [
+        "AGENTS.md contains full Harness operating manual (5 sections)",
+        "init.sh exists and is integrated into start-claude.*",
+        "zero-conflict-check.sh created",
+        "husky pre-commit includes deadcode scan",
+        "scheduled_tasks.json pre-filled"
+      ],
+      "assigned_scene": "/feature"
+    },
+    {
+      "id": "F005",
+      "name": "Audit Scene Documentation",
+      "description": "Document audit.json phase breakdown for maintainability",
+      "status": "done",
+      "priority": "low",
+      "definition_of_done": [
+        "docs/audit-phases.md exists with 5-phase breakdown"
+      ],
+      "assigned_scene": "/refactor"
+    },
+    {
+      "id": "F006",
+      "name": "Session Cleanup Script",
+      "description": "Script to verify clean state at session end",
+      "status": "done",
+      "priority": "low",
+      "definition_of_done": [
+        "scripts/clean-session.cjs exists",
+        "Checks git state, tests, lint"
+      ],
+      "assigned_scene": "/feature"
+    },
+    {
+      "id": "F007",
+      "name": "Mobile Design Baseline",
+      "description": "Absorb awesome-skills/mobile-app-design judgement criteria into existing mobile workflows (mobile-ui-review Design Baseline + numeric thresholds + anti-pattern table; mobile-perf code-level rules), no new skill/scene",
+      "status": "done",
+      "priority": "medium",
+      "definition_of_done": [
+        "mobile-ui-review SKILL.md carries Design Baseline + numeric threshold table, .claude and .agents copies byte-identical",
+        "mobile-review step 5.5 / mobile-optimize step 6 / ui-polish step 0.05 descriptions reference the baseline without claiming unimplemented capability",
+        "mobile-perf .md and .toml carry the same code-level anti-pattern rules",
+        "README/README_EN skill table + progress.md + DECISIONS.md(ADR-042) updated"
+      ],
+      "assigned_scene": "/feature"
+    },
+    {
+      "id": "F008",
+      "name": "arch-grower Skill Integration",
+      "description": "Vendor arch-grower (progressive architecture inference engine, MIT, zero-dep Python) as a shared skill, filling the gap before /plan and /spec for vague-idea → architecture deliberation; skill not scene, no engine changes",
+      "status": "done",
+      "priority": "medium",
+      "definition_of_done": [
+        ".claude/skills/arch-grower/ vendored: SKILL.md + scripts/ + references/ + tests/ + LICENSE + NOTICE.md (upstream commit 955d537ac7a6, 2026-11-20)",
+        ".agents/skills/arch-grower/ mirror byte-identical (pi-side load mirror)",
+        "Upstream tests pass: pytest 37 passed; smoke init/focus/export-ui produce .arch/ state normally",
+        "scene-runner description + routing categories include arch-grower (架构推演/模糊想法 → arch-grower)",
+        "progress.md + DECISIONS.md(ADR-044) updated"
+      ],
+      "assigned_scene": "/feature"
+    },
+    {
+      "id": "F009",
+      "name": "/fanout 并行编排场景",
+      "description": "自研轻量编排能力：参考 stablyai/orca 的 worktree-per-agent 模型 + 候选 diff 比较思路，核心机制为 git worktree + 子代理并行 + 候选 diff 比较。9 步流程（prepare→askUser→createWorktrees→dispatch→collectDiffs→compare→select→merge→cleanup），不 vendor orca（桌面应用，形态不匹配），只借其编排模型。双派发模式：CLI spawn 真并行（可脚本化）/ 对话模式任务卡交外层 agent。",
+      "status": "done",
+      "priority": "high",
+      "definition_of_done": [
+        "src/handlers/fanout.js 新建 7 个 handler（prepare/createWorktrees/dispatch/collectDiffs/compare/merge/cleanup），用 safeExecFile 数组参数防注入",
+        "src/actions.js 注册 7 个 fanout* 动作到 ACTION_REGISTRY",
+        "scenes/fanout.json 新建 9 步流程，.claude/scenes/fanout.json 镜像同步",
+        "commands/list.js SCENE_META 加 fanout；.claude/commands/fanout.md + .pi/prompts/fanout.md 新建",
+        "handlers/fanout.test.js 15 用例全过（mock spawn + 真实临时 git 仓库验证核心 git 操作）",
+        "全量 npm test 1641 通过 / npm run lint 干净；文档漂移守卫测试全部修复（README/README_EN/CLAUDE.md/scenes/README.md/SKILL.md×2/enhancements 数字与场景表）",
+        "progress.md + DECISIONS.md(ADR-045) 更新"
+      ],
+      "assigned_scene": "/feature"
+    },
+    {
+      "id": "F010",
+      "name": "/ui-polish 动态图标提示升级",
+      "description": "评估 kubai087/kubai-icons（图标生成 skill + 图标素材库，2800+ 动画图标，图标 MIT、skill source-available）后，决定不整体 vendor（定位不匹配：本项目是编码工作流 harness，kubai-icons 是设计素材库+图标生成 skill）。仅借其 MIT 图标库，把 /ui-polish Step 1.3 图标升级提示从「静态 lucide-react」扩展为「静态 lucide-react + 动态图标（默认从 kubai-icons 取）」，不动 handleIconUpgrade 实现逻辑。",
+      "status": "done",
+      "priority": "medium",
+      "definition_of_done": [
+        ".claude/commands/ui-polish.md Step 1.3 标题改为「图标升级（静态 lucide-react + 动态图标）」，新增动态图标提示段（默认从 kubai-icons 取，MIT、2800+ 动画图标，icons.kubai.design）",
+        ".claude/scenes/ui-polish.json 与 claude-scene/scenes/ui-polish.json 的 step 8.5 iconUpgrade description 同步更新，JSON 校验通过",
+        "不动 handleIconUpgrade 实现逻辑（仅改提示文案）",
+        "progress.md + DECISIONS.md(ADR-046) 更新"
+      ],
+      "assigned_scene": "/feature"
+    },
+    {
+      "id": "F011",
+      "name": "引入 3 个第三方设计/动画 skill（distinctive-ai-design / emilkowalski/skills / taste-skill）",
+      "description": "按候选仓库评估结论（ADR-047 前序评估）引入三个互补的第三方 skill：houxin0010/distinctive-ai-design（设计工作流：三方向提案+独立截图评审+减法精修，⚠️ 上游无 LICENSE，NOTICE.md 记录）、emilkowalski/skills（MIT，19 个子 skill 覆盖动画全链路：构建/审查/改进/编排/性能/词汇/手势等）、Leonxlnx/taste-skill（MIT，高端公司官网/落地页生成，含 38MB 素材库）。全部 vendor 到 .agents/skills/ 并镜像 .claude/skills/，逐个校验 frontmatter/许可/引用完整性，同步 README 计数守卫。",
+      "status": "done",
+      "priority": "medium",
+      "definition_of_done": [
+        "三个 skill 全部落位 .agents/skills/ 并镜像 .claude/skills/，diff -r 字节一致",
+        "每个 skill 带 LICENSE（emilkowalski、taste-skill）或 NOTICE.md 许可说明（distinctive-ai-design 上游无 LICENSE）",
+        "frontmatter 合法（name/description），引用的 assets/docs 完整",
+        "distinctive-ai-design 上游契约测试（SmokeTest）通过",
+        "README.md / README_EN.md Skills 计数与守卫脚本同步（54 个：43 通用 + 11 speckit）",
+        "npm test + init.sh 验证通过；progress.md + DECISIONS.md(ADR-047) 记录"
+      ],
+      "assigned_scene": "/feature"
+    },
+    {
+      "id": "F012",
+      "name": "借鉴 oil-dev-skills 两手法融入 /review 与 /fanout（范围预检 + 分支看板）",
+      "description": "借鉴 oil-dev-skills 的两个手法，不 vendor、以场景新步骤 + handler 形式融入现有场景：① oil-code-review 的「diff vs 已确认计划范围预检」融入 /review（step 0.6 scopePrecheck：收集变更、与计划允许路径比对、越界只报不拦，未声明允许范围时只报告清单不判定）；② oil-govern 的「分支看板」融入 /fanout（step 4.5 fanoutBoard：各候选分支领先提交数/脏状态/diff 规模，按进行中/可清理分组，纯信息性输出不阻塞比较）。走 TDD 流程：先红测试再实现。",
+      "status": "done",
+      "priority": "medium",
+      "definition_of_done": [
+        "handleScopePrecheck 实现于 src/handlers/git.js（mode=workspace/staged/base，fnmatch 语义 glob：*/** 跨目录、/ 结尾=整目录；非 git→skip reason=not-applicable），git.test.js 新建 10 个用例",
+        "handleFanoutBoard 实现于 src/handlers/fanout.js（pickRow 辅助；主工作区 .fanout/ 自产产物不计入脏状态），fanout.test.js 追加 5 个用例",
+        "actions.js 注册 scopePrecheck/scope-precheck/fanoutBoard",
+        "scenes/review.json 44→45 步（step 0.6）、fanout.json 9→10 步（step 4.5），.claude ↔ claude-scene 双镜像字节一致",
+        "命令提示词同步：.claude/commands/review.md、fanout.md + .pi/prompts/ 镜像说明",
+        "文档守卫全绿：check-doc-counts / check-action-stats（440 动作名/294 函数/71 模块）/ check-readme-stats（599 步）；scripts/scenes-stats.json 重新生成",
+        "npm test 1656 全过、lint 零新增（12 基线错误留在既有代码不动）、init.sh 通过；progress.md + DECISIONS.md(ADR-048) 更新"
+      ],
+      "assigned_scene": "/feature"
+    }
+  ],
+  "milestones": [
+    {
+      "id": "M1",
+      "name": "Harness Foundation",
+      "status": "in_progress",
+      "feature_ids": [
+        "F001",
+        "F002",
+        "F003"
+      ],
+      "target_date": "2026-07-07"
+    },
+    {
+      "id": "M2",
+      "name": "Session Lifecycle",
+      "status": "planned",
+      "feature_ids": [
+        "F004",
+        "F005",
+        "F006"
+      ],
+      "target_date": "2026-07-21"
+    },
+    {
+      "id": "M3",
+      "name": "Orchestration & Icon Polish",
+      "status": "done",
+      "feature_ids": [
+        "F009",
+        "F010"
+      ],
+      "target_date": "2026-11-22"
+    }
+  ]
+}

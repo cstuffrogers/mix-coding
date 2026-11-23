@@ -1,0 +1,111 @@
+{
+  "scene_id": "fanout",
+  "workflow": "fanout_workflow",
+  "name": "并行编排（Fanout）",
+  "description": "参考 orca 的 worktree-per-agent 模型：为同一任务扇出多个候选，每个候选跑在独立 git worktree，子代理并行执行，量化比较候选 diff，合并胜者，清理其余 worktree",
+  "trigger_keywords": ["fanout", "fan-out", "并行编排", "多agent", "worktree", "候选比较", "并行开发", "扇出"],
+  "flow": [
+    {
+      "step": 0,
+      "layer": "capability",
+      "service": "OrchestrationService",
+      "action": "fanoutPrepare",
+      "params": {},
+      "description": "校验目标路径是 git 仓库，确定基线分支，检查工作区状态",
+      "on_error": "abort"
+    },
+    {
+      "step": 1,
+      "layer": "interactive",
+      "service": "OrchestrationService",
+      "action": "askUser",
+      "params": {
+        "prompt": "为该任务扇出几个候选并行尝试？（默认 3）",
+        "key": "fanoutCount"
+      },
+      "description": "确认扇出数量"
+    },
+    {
+      "step": 2,
+      "layer": "capability",
+      "service": "OrchestrationService",
+      "action": "fanoutCreateWorktrees",
+      "params": {
+        "count": "${fanoutCount}"
+      },
+      "description": "为每个候选创建独立 git worktree（基线分支上新建 fanout/cand-N 分支）",
+      "on_error": "abort"
+    },
+    {
+      "step": 3,
+      "layer": "capability",
+      "service": "OrchestrationService",
+      "action": "fanoutDispatch",
+      "params": {
+        "prompt": "${prompt}"
+      },
+      "description": "在每个 worktree 派发子代理并行执行同一任务（CLI 模式 spawn 并行，对话模式生成任务卡）",
+      "timeout": 600
+    },
+    {
+      "step": 4,
+      "layer": "capability",
+      "service": "OrchestrationService",
+      "action": "fanoutCollectDiffs",
+      "params": {},
+      "description": "收集每个候选的 diff 与量化指标（文件数 / 行数）",
+      "timeout": 120
+    },
+    {
+      "step": 4.5,
+      "layer": "capability",
+      "service": "OrchestrationService",
+      "action": "fanoutBoard",
+      "params": {},
+      "description": "分支看板：各候选 worktree/分支状态，按进行中/可清理分组（借 oil-govern 手法）",
+      "timeout": 120
+    },
+    {
+      "step": 5,
+      "layer": "capability",
+      "service": "OrchestrationService",
+      "action": "fanoutCompare",
+      "params": {},
+      "description": "量化比较候选 diff，生成对比表与推荐胜者",
+      "timeout": 60
+    },
+    {
+      "step": 6,
+      "layer": "interactive",
+      "service": "OrchestrationService",
+      "action": "select",
+      "params": {
+        "prompt": "选择胜者候选（用编号，或交互选择）",
+        "dynamic_options": "fanout_candidates"
+      },
+      "description": "选择胜者候选（--choice 编号）",
+      "auto_execute": false
+    },
+    {
+      "step": 7,
+      "layer": "capability",
+      "service": "OrchestrationService",
+      "action": "fanoutMerge",
+      "params": {},
+      "description": "合并胜者分支到基线（主工作区，--no-ff）",
+      "on_error": "abort",
+      "timeout": 120
+    },
+    {
+      "step": 8,
+      "layer": "capability",
+      "service": "OrchestrationService",
+      "action": "fanoutCleanup",
+      "params": {},
+      "description": "清理候选 worktree 与分支（保留 .fanout 任务卡与 diff 供复盘）"
+    }
+  ],
+  "status": "active",
+  "allow_no_verify": true,
+  "allow_no_verify_reason": "编排场景的验证由候选 diff 对比与人工选择胜者承担，无标准 verify 动作"
+}

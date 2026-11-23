@@ -1,0 +1,64 @@
+#!/usr/bin/env sh
+# 提交门禁。任一步失败都必须挡住提交。
+#
+# 以前这里没有 set -e，收尾还是 `npm run scan:deadcode 2>/dev/null || true`：
+# 最后一条命令永远返回 0 → 整段脚本的退出码恒为 0。实测：npx / npm 全部失败，
+# hook 仍然 EXIT=0（第二十一轮那次提交就带着 3 个失败测试落地了）。
+# 「跑过测试但没拦住」比不跑更糟：日志里全是绿的假象。
+set -e
+
+# 每步先自报名字：事后能从输出核出到底验过什么，而不是只有一串无从对应的日志。
+echo '[pre-commit] 1/4 eslint（claude-scene 严格档，--max-warnings 0）'
+(cd claude-scene && npx eslint . --max-warnings 0)
+
+echo '[pre-commit] 2/4 vitest（全量测试）'
+npm test
+
+echo '[pre-commit] 3/4 死代码扫描（有死代码或扫描面塌了都非零退出）'
+npm run scan:deadcode
+
+# scenes-stats.json 是「场景步骤数」的唯一中间产物；它由 scan-scenes 写，但以前没有任何
+# 门禁在提交前重跑它 —— 改了场景忘了重跑，stats 就悄悄过期，下游对齐全对着旧数字。
+# 第四道以前是**无条件**验：工作区里只要有人（另一个会话、或你自己上一轮的半成品）
+# 改了场景文件还没提交，这一次提交不管动了什么都会被判「stats 陈旧」——
+# 「本次提交不合格」和「工作区里有别人的改动」是两件事，门禁只该管前者。
+echo '[pre-commit] 4/4 scenes-stats.json 必须跟场景文件同步（陈旧产物不许提交）'
+scenes_staged=$(git diff --cached --name-only --diff-filter=ACMR -- 'claude-scene/scenes/*.json')
+stats_staged=$(git diff --cached --name-only --diff-filter=ACMR -- scripts/scenes-stats.json)
+if [ -z "$scenes_staged" ] && [ -z "$stats_staged" ]; then
+  echo '  （本次提交没碰场景文件 / scenes-stats.json，跳过这一道）'
+else
+  # 判据是「暂存区里那份场景推导出什么 stats」，不是「工作区现在长什么样」：
+  # 工作区里可能还躺着另一个会话改到一半的场景，那不是本次提交的责任（第四道以前
+  # 无条件扫工作区，于是别人没提交的改动也能判你不过）。
+  #
+  # 同时解除一个死锁：stats 的字段是 {file,name,steps,desc}，只改**步骤正文**
+  # （flow 里某一步的 description / action）时，重算结果与已提交的 stats 逐字节相同，
+  # 没有东西可 stage；旧写法「staged 了场景就必须 staged stats」会把人永久挡在门外，
+  # 只能 --no-verify 绕过 —— 门禁一被绕过就等于没有。
+  tmp=".git/precommit-stats.$$"
+  mkdir -p "$tmp"
+  trap 'rm -rf "$tmp"' EXIT INT TERM
+  # 一条命令把暂存区里全部场景落到临时目录（26 次 git show 在 Windows 上要 7 秒，这里 ~0.2 秒）
+  git ls-files --cached -- 'claude-scene/scenes/*.json' | git checkout-index --stdin --prefix="$tmp/"
+  node scripts/scan-scenes.cjs "$tmp/claude-scene/scenes" "$tmp/derived.json" > /dev/null
+  # 提交里那份 stats 以暂存区为准；没有暂存版本时退回 HEAD（= 本次不打算改它）
+  if git cat-file -e :scripts/scenes-stats.json; then
+    git show :scripts/scenes-stats.json > "$tmp/committed.json"
+  elif git cat-file -e HEAD:scripts/scenes-stats.json; then
+    git show HEAD:scripts/scenes-stats.json > "$tmp/committed.json"
+  else
+    : > "$tmp/committed.json"
+  fi
+  if ! cmp -s "$tmp/derived.json" "$tmp/committed.json"; then
+    echo '❌ scripts/scenes-stats.json 跟暂存区的场景对不上（步骤数/name/description 变了却没更新 stats）'
+    [ -n "$scenes_staged" ] && printf '   本次提交动过的场景：
+%s
+' "$scenes_staged"
+    echo '   修法：node scripts/scan-scenes.cjs && git add scripts/scenes-stats.json'
+    exit 1
+  fi
+  echo '  ✓ 暂存区场景推出的 stats 与已提交的那份逐字节一致'
+fi
+
+echo '[pre-commit] 全部通过'
