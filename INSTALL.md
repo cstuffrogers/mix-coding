@@ -154,6 +154,11 @@ mkdir -p .claude/skills/awesome-design-md
 # threeui（React + Three.js 3D 组件目录，随仓库分发）
 # 已内置于 .claude/skills/threeui/SKILL.md，无需额外安装；
 # 实际使用时在前端项目里安装依赖：npm install @designcodeio/threeui three @react-three/fiber @react-three/drei
+
+# fast-anything（热函数移植 Rust + 录制回放等价验证，MIT，随仓库分发）
+# SKILL.md 已内置于 .claude/skills/fast-anything/，还需安装 CLI 与 Rust 工具链：
+# npm i -g @el4cteo/fast-anything   （或 cargo install fast-anything）
+# 安装后可用 fast-anything doctor 自检；/optimize 会在 step 7.5 自动检测并调用
 ```
 
 **验证安装的技能：**

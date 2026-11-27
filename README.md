@@ -104,7 +104,7 @@ node src/index.js start ui-polish --auto    # 执行工作流
 | **mobile-release** | 18 步 | App 发布部署（证书检查 → 质量门禁 → TestFlight/Play Store） | `/mobile-release` |
 | **deps** | 17 步 | 安全依赖更新（扫描过期 + Breaking Changes 检测 + SBOM 可选增强） | `/deps` |
 | **mobile-review** | 17 步 | 移动端代码审查（ESLint + mobsfscan + UI 截图 + AI 语义） | `/mobile-review` |
-| **optimize** | 17 步 | 性能优化（问题选择 → 基线 → 反模式 → 增量测试） | `/optimize` |
+| **optimize** | 18 步 | 性能优化（问题选择 → 基线 → 反模式 → Rust 热函数移植 → 增量测试） | `/optimize` |
 | **mobile-onboard** | 16 步 | App 开发环境搭建（RN Doctor + .env 模板 + 模拟器配置） | `/mobile-onboard` |
 | **onboard** | 16 步 | 开发环境搭建（检测语言 + 安装依赖 + 配置 .env） | `/onboard` |
 | **rollback** | 16 步 | 紧急回滚（版本选择 + 回滚 + 健康检查 + 监控复原） | `/rollback` |
@@ -623,7 +623,7 @@ mix-coding/
 │   ├── scenes/               # 场景定义（27 个 JSON；本层优先于 claude-scene/scenes）
 │   ├── commands/             # Slash commands（34 个 .md：27 个工作流 + 7 个非场景命令：/build /docs /loop-start /loop-status /others /report /report-fix）
 │   ├── rules/                # 项目规则（conditional/ 按需加载，含 anti-slop 反套娃设计标准 + baton-loop 多页站点接力模式）
-│   ├── skills/               # Claude Skills（55 个：44 个通用 + 11 个 speckit）
+│   ├── skills/               # Claude Skills（56 个：45 个通用 + 11 个 speckit）
 │   ├── agents/               # 12 个 Agent
 │   ├── reports/              # 审计报告（含 harness-audit 12 维评分）
 │   ├── knowledge/            # 知识索引
@@ -794,9 +794,9 @@ claude plugins install compound-engineering@anthropic
 
 ## 📊 集成全景
 
-> 共集成 **109 个外部组件，每一类都在本仓库里数得出来**：本地 Skills 55 个 + 启用的 MCP 3 个 + npm 包 23 个 + 外部工具 28 个
+> 共集成 **110 个外部组件，每一类都在本仓库里数得出来**：本地 Skills 56 个 + 启用的 MCP 3 个 + npm 包 23 个 + 外部工具 28 个
 
-### 本地 Skills（55 个，`.claude/skills/`)
+### 本地 Skills（56 个，`.claude/skills/`)
 
 | Skill | 来源 | 功能 |
 |-------|------|------|
@@ -806,6 +806,7 @@ claude plugins install compound-engineering@anthropic
 | `impeccable` | — | 27 反模式规则 + 12 LLM 批判规则，去塑料感 |
 | `landing-page-design` | elayadesign（MIT） | 落地页完整系统：A 部分结构/版式/转化文案/SEO + B 部分字号刻度/间距表/圆角公式/hero/图标/动效曲线/交付清单。`ui-polish` 的 `landing_page` 模式调用 |
 | `threeui` | MengTo/threeui（MIT） | React + Three.js 3D 组件目录的选用与 Hero 背景集成配方：组件选型三问、调参顺序、响应式降级、性能收尾、reduced-motion。`ui-polish` 的 `three_d_hero` 模式调用 |
+| `fast-anything` | EL4CTEO/fast-anything（MIT） | 把应用最热的纯函数移植到 Rust：scan 找热点 → port 生成桩 → verify 录制回放证明等价 → enable 可回退替换。支持 Python/JS/TS/Ruby/Java/Kotlin/Go/PHP/C/C++/C#/R。`optimize` 的 step 7.5 调用（需 `npm i -g @el4cteo/fast-anything` + Rust 工具链） |
 | `ai-friendly-web-design` | ianho7 | 语义 HTML / ARIA 可访问性 |
 | `awesome-design-md` | VoltAgent | 5 品牌 DESIGN.md（Vercel/Linear/Stripe/Notion/Apple），已升级为直接读 Open Design 品牌库文件 |
 | `mattpocock` | Matt Pocock | 含 29 个子技能（TS/工程/生产力） |

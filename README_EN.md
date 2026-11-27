@@ -74,7 +74,7 @@ node src/index.js start ui-polish --auto    # Execute workflow
 
 ---
 
-## 📋 27 Workflow Scenes (601 Steps Total)
+## 📋 27 Workflow Scenes (602 Steps Total)
 
 > 9 historical features are no longer standalone workflows: `changelog` was merged into `/release` (and `/mobile-release`), log sanitization into `/review`. backup / docker / sbom / loadtest / incident / migration / llm-proxy-audit are registered actions only — no scene step calls them (**unreachable**, tracked as debt; see round 34 in `docs/CHANGELOG.md`).
 
@@ -85,7 +85,7 @@ node src/index.js start ui-polish --auto    # Execute workflow
 | **bugfix** | 35 | Bug fix (repro → root cause → fix → PR → regression test) | `/bugfix` |
 | **review** | 45 | Comprehensive code review (ESLint + TypeScript + Security + AI semantic) + migration/QA/i18n/a11y enhancements | `/review` |
 | **refactor** | 30 | Code refactoring (metrics + anti-patterns + incremental refactor + test verification) | `/refactor` |
-| **optimize** | 17 | Performance optimization (bottleneck → baseline → anti-patterns → measure → fix) | `/optimize` |
+| **optimize** | 18 | Performance optimization (bottleneck → baseline → anti-patterns → Rust hot-function porting → measure → fix) | `/optimize` |
 | **loop** | 18 | Auto iteration loop (unattended: review → fix → verify) | `/loop` |
 | **new-project** | 70 | Project from scratch (full conversation mode, Pre-flight design baseline → shape design brief → context gathering → CE plan → Open Design brand library + Impeccable full-suite polish (dual-round QC + 3 precision fixes) + AI-Friendly a11y + review + retention) | `/new-project` |
 | **release** | 24 | Release deployment (quality gates + version bump + build + leak check + tag + health check + monitoring) + CHANGELOG enhancement | `/release` |
@@ -369,7 +369,7 @@ mix-coding/
 │   │   ├── mobile-optimize.json mobile-e2e.json mobile-onboard.json
 │   ├── commands/             # Slash commands (34 .md files: 27 workflows + 7 non-scene entries: /build /docs /loop-start /loop-status /others /report /report-fix)
 │   ├── rules/                # Project rules (conditional/ on-demand: core-rules / workflows / enhancements / 13 files)
-│   ├── skills/               # Claude Skills (55: 44 core + 11 speckit)
+│   ├── skills/               # Claude Skills (56: 45 core + 11 speckit)
 │   └── agents/               # 12 Agents (PM/Architect/UX/Reviewer/Constitutional-validator/test-engineer/security-engineer/database-architect/devops-engineer + mobile-reviewer/mobile-security/mobile-perf)
 │
 ├── .specify/                 # Spec-Kit config (templates / scripts / memory)
@@ -467,9 +467,9 @@ claude plugins install compound-engineering@anthropic
 
 ## 📊 Integration Overview
 
-> **109 external components, each counted in this repo**: 55 local skills + 3 active MCP servers + 23 npm packages + 28 external tools
+> **110 external components, each counted in this repo**: 56 local skills + 3 active MCP servers + 23 npm packages + 28 external tools
 
-### Local Skills (55, `.claude/skills/`)
+### Local Skills (56, `.claude/skills/`)
 
 | Skill | Source | Purpose |
 |-------|--------|---------|

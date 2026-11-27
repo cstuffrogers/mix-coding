@@ -2,7 +2,7 @@
   "$schema": ".claude/harness-templates/feature_list.schema.json",
   "project": "Mix-Coding System",
   "version": "1.0.0",
-  "last_updated": "2026-11-23",
+  "last_updated": "2026-11-28",
   "wip_limit": 1,
   "features": [
     {
@@ -186,6 +186,22 @@
         "ui-polish.json 新增 three_d_hero 模式选项 + step 0.08（declare-system）+ step 9.54（ship-checklist），.claude ↔ claude-scene 双镜像同步，trigger_keywords 补 3D 相关词，description 补 3D Hero",
         "README.md / README_EN.md 技能表新增 threeui 行，Skills 计数 54→55、通用 43→44、ui-polish 74→76 步、总步数 599→601、外部组件 108→109，守卫脚本全绿",
         "scripts/scenes-stats.json 重新生成（27 场景 / 601 步）；npm test 1656 全过、npm run lint 干净；progress.md + DECISIONS.md(ADR-051) 更新"
+      ],
+      "assigned_scene": "/feature"
+    },
+    {
+      "id": "F014",
+      "name": "fast-anything Skill 集成（/optimize 热函数 Rust 移植）",
+      "description": "引入 EL4CTEO/fast-anything（MIT）作为性能优化 skill：把应用最热的纯函数移植到 Rust，录制回放证明等价后可回退替换（scan→port→verify→enable，支持 Python/JS/TS/Ruby/Java/Kotlin/Go/PHP/C/C++/C#/R）。仅落地 SKILL.md 参考与场景接线，不整库 vendor、不引 npm 依赖；挂到 /optimize 的可选 step 7.5，由 fast_anything_available 条件门控（需 SKILL.md + fast-anything CLI + cargo 齐备），缺则跳过。",
+      "status": "done",
+      "priority": "medium",
+      "definition_of_done": [
+        "新建 .claude/skills/fast-anything/SKILL.md 并镜像 .agents/skills/fast-anything/SKILL.md（内容字节一致，取自上游仓库 skills/fast-anything/SKILL.md）",
+        "conditions.js 新增 fast_anything_available：SKILL.md 存在 + execSync 探测 fast-anything --version 与 cargo --version（带 eslint-disable，沿用工具探测惯例）",
+        "skill-runner.js SKILL_PATHS 注册 'fast-anything' → .claude/skills/fast-anything/SKILL.md",
+        "optimize.json 新增 step 7.5（invokeSkill fast-anything，条件 fast_anything_available，位于「确认瓶颈已测量」之后、验证步骤之前），.claude ↔ claude-scene 双镜像同步",
+        "README.md / README_EN.md 技能表新增 fast-anything 行，Skills 计数 55→56、通用 44→45、optimize 17→18 步、总步数 601→602、外部组件 109→110；INSTALL.md 补安装说明（npm i -g @el4cteo/fast-anything + cargo，fast-anything doctor 自检）；.claude/commands/optimize.md 17→18 步",
+        "scripts/scenes-stats.json 重新生成（27 场景 / 602 步）；check-doc-counts / check-readme-stats / audit-scenes 全绿；npm test 1656 全过；npm run lint 无新增（存量 12 为历史遗留）；progress.md + DECISIONS.md(ADR-052) 更新"
       ],
       "assigned_scene": "/feature"
     }

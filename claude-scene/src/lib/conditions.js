@@ -120,6 +120,23 @@ const SIMPLE_CONDITIONS = {
     return existsSync(join(findResourceDir('skills', 'threeui'), 'SKILL.md'));
   },
 
+  // fast-anything（EL4CTEO/fast-anything，MIT）：把应用里最热的纯函数移植到 Rust，
+  // 用录制回放证明等价后可回退地替换。条件口径比设计类 skill 严一档：除了 SKILL.md，
+  // 还要 CLI（npm i -g @el4cteo/fast-anything）和 Rust 工具链（cargo）都在，否则
+  // /optimize 的移植步骤会跑不起来，直接判不满足跳过。
+  fast_anything_available: () => {
+    if (!existsSync(join(findResourceDir('skills', 'fast-anything'), 'SKILL.md'))) return false;
+    try {
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- tool detection, not user-controlled
+      execSync('fast-anything --version', { stdio: 'pipe', timeout: 5000 });
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- tool detection, not user-controlled
+      execSync('cargo --version', { stdio: 'pipe', timeout: 5000 });
+      return true;
+    } catch {
+      return false;
+    }
+  },
+
   // `frontend_involved` 只认 prompt 里的「前端/UI/界面/页面/组件/样式/设计」，
   // 但 bug 报告的真实措辞是「登录框点了没反应」「弹窗关不掉」—— 一个都不命中。
   // 于是 feature 2.57 / bugfix 5.95 在真项目里恒假（而且唯一会写 has_frontend_changes 的

@@ -119,6 +119,17 @@
       "on_error": "abort"
     },
     {
+      "step": 7.5,
+      "layer": "skill",
+      "service": "SkillRunner",
+      "action": "invokeSkill",
+      "params": {
+        "skill": "fast-anything"
+      },
+      "description": "fast-anything：把最热的纯函数移植到 Rust，录制回放证明等价后可回退替换（scan→port→verify→enable，需 fast-anything CLI + Rust 工具链）",
+      "condition": "fast_anything_available"
+    },
+    {
       "step": 8,
       "layer": "capability",
       "service": "TestEngine",

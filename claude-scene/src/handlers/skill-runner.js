@@ -42,6 +42,8 @@ const SKILL_PATHS = {
   'landing-page-design': '.claude/skills/landing-page-design/SKILL.md',
   // ThreeUI：React + Three.js 3D 组件目录的选用与 Hero 背景集成配方（MIT）。
   'threeui': '.claude/skills/threeui/SKILL.md',
+  // fast-anything（EL4CTEO/fast-anything，MIT）：热函数移植 Rust + 录制回放等价验证（MIT）。
+  'fast-anything': '.claude/skills/fast-anything/SKILL.md',
   ...Object.fromEntries(SPECKIT_SKILLS.map((n) => [n, `.claude/skills/${n}/SKILL.md`])),
   'repomix': '.claude/skills/repomix/SKILL.md',
   // 薄壳技能：只依赖 SKILL.md 里的离线对照表，完整指南走 `npx modern-web-guidance`。

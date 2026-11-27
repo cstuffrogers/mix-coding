@@ -65,6 +65,12 @@
     "steps": 18,
     "desc": "端到端移动端发布：证书检查→质量门禁→版本号→CHANGELOG→TestFlight/Google Play"
   },
+  "optimize": {
+    "file": "optimize.json",
+    "name": "性能优化",
+    "steps": 18,
+    "desc": "基于测量的性能优化，先定位瓶颈再修复（集成CE知识沉淀）"
+  },
   "deps": {
     "file": "deps.json",
     "name": "依赖更新",
@@ -76,12 +82,6 @@
     "name": "移动端代码审查",
     "steps": 17,
     "desc": "5层+移动端UI审查：ESLint+RN规则 → mobsfscan安全 → Detox截图 → mobile-ui-review UI审查 → AI语义+a11y → 聚合报告"
-  },
-  "optimize": {
-    "file": "optimize.json",
-    "name": "性能优化",
-    "steps": 17,
-    "desc": "基于测量的性能优化，先定位瓶颈再修复（集成CE知识沉淀）"
   },
   "mobile-onboard": {
     "file": "mobile-onboard.json",

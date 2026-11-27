@@ -6573,3 +6573,36 @@ vendor、不引入 npm 依赖，挂到 /ui-polish 新增的 three_d_hero 模式�
 **验证**：`check-doc-counts.cjs` / `check-readme-stats.cjs` / `audit-scenes.mjs` /
 `check-dead-actions.cjs` / `check-tool-steps.cjs` 全绿；`npm test` 1656 全过；`npm run lint`（ESLint）
 干净（biome 的 CRLF 基线错误为既有、非本次引入）。详见 ADR-051。
+
+### Fast-anything Skill 集成（/optimize step 7.5，F014 / ADR-052）
+
+用户在评估 EL4CTEO/fast-anything（MIT，把应用最热纯函数移植 Rust + 录制回放验证等价）能否补入本系统后，
+确认「skill、scene 接线都做」。不整库 vendor、不引 npm 依赖，作为性能优化参考挂到 /optimize 可选步骤。
+
+**改动清单**：
+
+1. **Skill 落位**：git clone 上游（`--depth 1` 到临时目录），取 `skills/fast-anything/SKILL.md`
+   原样落盘 `.claude/skills/fast-anything/SKILL.md`，镜像 `.agents/skills/fast-anything/`（字节一致）。
+   上游 frontmatter 仅 name/description，符合本系统 skill 元数据惯例，未改写正文。
+2. **条件**：`conditions.js` 新增 `fast_anything_available` —— SKILL.md 存在 + `execSync` 探测
+   `fast-anything --version` 与 `cargo --version`（各 5s 超时，沿用 mobsfscan/dependency-check 的
+   `sonarjs/no-os-command-from-path` eslint-disable 惯例）。本机未装 CLI 时实测返回 false，跳过行为正确。
+3. **引擎登记**：`skill-runner.js` SKILL_PATHS 注册 `'fast-anything': '.claude/skills/fast-anything/SKILL.md'`；
+   resolveSkillDir 实测解析到 `.claude/skills/fast-anything`。
+4. **场景接线**：`optimize.json` 新增 step 7.5（layer=skill / action=invokeSkill / params.skill=fast-anything /
+   condition=fast_anything_available），位于 step 7「确认瓶颈已测量」之后、step 8 验证之前；
+   `.claude/scenes` ↔ `claude-scene/scenes` 双镜像同步。
+5. **文档与统计**：README.md / README_EN.md 技能表新增 fast-anything 行，Skills 55→56、通用 44→45、
+   optimize 17→18 步、总步数 601→602、外部组件 109→110；README_EN 标题 601→602；
+   .claude/commands/optimize.md「17 步」→「18 步」；INSTALL.md 补安装说明（npm i -g @el4cteo/fast-anything
+   或 cargo install，`fast-anything doctor` 自检）；scripts/scenes-stats.json 重新生成（27 场景 / 602 步）。
+
+**踩坑**：
+
+- scene step 的 `on_error` 只接受 `abort / fail_workflow / retry`，最初写的 `continue` 被
+  `audit-scenes.mjs` 判为非法值；改为不写 on_error（与 threeui skill step 一致，引擎默认失败即阻断）。
+- 文档漂移守卫（check-doc-counts / check-readme-stats / scripts-honesty）对步数与计数敏感，
+  加一步需要同步 README 两份、命令文档、scenes-stats.json，否则 5 个测试连锁失败。
+
+**验证**：`audit-scenes.mjs` 0 错；`check-doc-counts.cjs` / `check-readme-stats.cjs` 全绿；
+`npm test` 1656/1656 全过；`npm run lint` 维持存量 12 错误（历史遗留，本次零新增）。

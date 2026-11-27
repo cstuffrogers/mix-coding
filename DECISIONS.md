@@ -2049,3 +2049,44 @@ MengTo/threeui（MIT，约 6k Stars）是 React + Three.js + React-Three-Fiber �
 - 正向: 纯 skill 参考，零运行时依赖、零构建影响；skill 双镜像与场景双镜像保持一致。
 - 负向: /ui-polish 步数 74→76，步数守卫阈值随动；three_d_hero 为可选模式，未选时步骤按条件跳过，
   不增加无谓执行。
+
+## ADR-052：fast-anything 以 skill 形式补入，挂 /optimize 可选 step 7.5（不整库 vendor、不引依赖）
+
+**Status**: ACCEPTED
+**Date**: 2026-11-28
+**Decided By**: System Architect
+
+### Context
+
+EL4CTEO/fast-anything（MIT，Rust CLI + npm `@el4cteo/fast-anything`）把应用里最热的纯函数
+移植到 Rust：scan 找热点 → port 生成桩 → verify 用真实录制调用证明等价 → enable 可回退替换，
+支持 Python/JS/TS/Ruby/Java/Kotlin/Go/PHP/C/C++/C#/R。用户在问「能否补充到本系统」，并确认
+skill 与 scene 接线都做。评估三种接入方式：
+
+1. **Skill + 场景接线** —— 契合既有 skill 体系与 `/optimize` 场景；纯参考知识，零运行时依赖。
+2. 作为 MCP server 注册 —— 它自带 MCP（scan/port/verify 等 8 工具），但场景内走 skill 已够，
+   注册 MCP 属于推测性抽象，违反 YAGNI，暂不做。
+3. 整库 vendor / 引入 npm 依赖 —— 本系统主体是 CLI 引擎，无性能瓶颈需要它，违反 surgical 原则。
+
+### Decision
+
+1. **走方式 1**：落盘上游 `skills/fast-anything/SKILL.md` 到 `.claude/skills/fast-anything/`，
+   镜像 `.agents/skills/fast-anything/`（双镜像惯例，与 threeui 一致）。不整库 vendor、不引依赖。
+2. **条件口径从严**：`fast_anything_available` = SKILL.md 存在 + `fast-anything --version` +
+   `cargo --version` 都能探测到。比设计类 skill（只看 SKILL.md）多一层，因为该工具会改写目标
+   应用源码且依赖 Rust 工具链，缺任何一环步骤都跑不起来，按条件跳过而非报错。
+   execSync 探测沿用本文件既有 `sonarjs/no-os-command-from-path` eslint-disable 惯例。
+3. **挂 /optimize 的可选 step 7.5**：插在「确认瓶颈已测量」（step 7）之后、验证步骤（step 8）
+   之前——fast-anything 自身流程以 scan（测量）开头，放在测量确认之后语义一致；优化先于复测，
+   顺序正确。条件 `fast_anything_available`，未装工具时自动跳过，不阻塞既有优化流程。
+   场景 `.claude/scenes/optimize.json` ↔ `claude-scene/scenes/optimize.json` 双镜像同步。
+4. **安全约束写进 skill 文案**：上游 SKILL.md 已含「不启用未过 verify 的移植」「不可移植项
+   说明原因」等规则，保留原文不改写；本系统侧在 INSTALL.md 标注安装方式与 `fast-anything doctor`
+   自检。
+
+### Consequences
+
+- 正向: /optimize 获得一条可回退的 Rust 热函数移植通道，与「测量→优化→复测」主线契合，缺工具时静默跳过。
+- 正向: 纯 skill 参考，零运行时依赖、零构建影响；skill 双镜像与场景双镜像保持一致。
+- 负向: /optimize 步数 17→18，步数守卫阈值随动（README 两份、optimize.md、scenes-stats.json 同步更新）。
+- 负向: 条件探测引入 2 次 execSync（各 5s 超时），仅在走 /optimize 时触发，可接受。
