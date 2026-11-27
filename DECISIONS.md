@@ -2006,3 +2006,46 @@ safeExec 封装的模板串调用（经 escapeArg 转义）未被扫描器标记
 
 - 正向: 测试对 CRLF/LF/混合行尾均鲁棒，新克隆不再假阳性；全量 1656/1656 通过。
 - 负向: 无。归一化仅影响测试的字符串解析，不改被测文件内容与行为。
+
+## ADR-051：ThreeUI 以 skill 形式补入，挂 /ui-polish 的 three_d_hero 模式（不整库 vendor、不引依赖）
+
+**Status**: ACCEPTED
+**Date**: 2026-11-26
+**Decided By**: System Architect
+
+### Context
+
+MengTo/threeui（MIT，约 6k Stars）是 React + Three.js + React-Three-Fiber 的交互式 3D 组件目录，
+定位「3D 版 shadcn/ui」：官方站实时渲染、源码可读可复制，npm 包 `@designcodeio/threeui`。
+用户问「能否补充进来」。评估三种方式：
+
+1. 作为 skill/参考知识补入 —— 契合项目既有 skill 体系（landing-page-design / web-design-engineer 等），
+   MIT 无法律风险，纯增量、改动小。
+2. 作为 npm 依赖 —— 项目主体是 CLI 引擎 + Flutter 应用，无需要 Three.js 的前端产品，引入只会增加
+   体积与冲突面，违反 YAGNI。
+3. 整库 vendor —— 体量大、维护负担高，与「surgical changes」原则冲突。
+
+### Decision
+
+1. **走方式 1**：新建 `.claude/skills/threeui/SKILL.md` 并镜像 `.agents/skills/threeui/`（pi 侧加载镜像），
+   内容为安装、组件选型三问、Hero 背景集成配方、性能与无障碍收尾。不整库 vendor、不引入 npm 依赖。
+2. **引擎接入**：`conditions.js` 新增 `threeui_available`（findResourceDir 探测 SKILL.md，口径与
+   landing_page_design_available 一致）与 `three_d_hero`（selected_modes 含该模式）；`skill-runner.js`
+   SKILL_PATHS 注册 `threeui`。
+3. **挂 /ui-polish 新增 three_d_hero 模式，不默认开**：3D 是表现层手段，只有用户明确要做 3D 首屏时才介入，
+   避免对普通美化场景强加。两个对称步骤：step 0.08 `declare-system`（pre-flight 声明基线）、
+   step 9.54 `ship-checklist`（交付清单核对），与 landing_page 模式的 0.07/9.53 结构对齐。
+   场景 `.claude/scenes/ui-polish.json` ↔ `claude-scene/scenes/ui-polish.json` 双镜像同步，
+   trigger_keywords 补 3D/three.js/hero 背景 等触发词，description 补「3D Hero 背景」。
+4. **裁决顺序**：与 landing-page-design 同用时，页面结构与文案以其为准，3D 层只负责视觉表现层；
+   与 web-design-engineer 同用时，配色/动效基线由其声明，3D 组件在其上实现。用户明确要求特定效果时，用户赢。
+5. **文档守卫同步**：README.md / README_EN.md 技能表新增 threeui 行，Skills 计数 54→55、通用 43→44、
+   ui-polish 74→76 步、总步数 599→601、外部组件 108→109；`scripts/scenes-stats.json` 重新生成
+   （27 场景 / 601 步）。
+
+### Consequences
+
+- 正向: 3D 首屏/Hero 背景工作有可核的选型与集成配方，模型可按需调用，不污染普通美化流程。
+- 正向: 纯 skill 参考，零运行时依赖、零构建影响；skill 双镜像与场景双镜像保持一致。
+- 负向: /ui-polish 步数 74→76，步数守卫阈值随动；three_d_hero 为可选模式，未选时步骤按条件跳过，
+  不增加无谓执行。

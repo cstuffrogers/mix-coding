@@ -150,6 +150,10 @@ npx ai-friendly-web-design-skill --local
 # awesome-design-md（5 精选品牌 DESIGN.md：Vercel/Linear/Stripe/Notion/Apple）
 mkdir -p .claude/skills/awesome-design-md
 # 手动放置：5 个品牌 .md 文件
+
+# threeui（React + Three.js 3D 组件目录，随仓库分发）
+# 已内置于 .claude/skills/threeui/SKILL.md，无需额外安装；
+# 实际使用时在前端项目里安装依赖：npm install @designcodeio/threeui three @react-three/fiber @react-three/drei
 ```
 
 **验证安装的技能：**

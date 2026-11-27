@@ -92,7 +92,7 @@ node src/index.js start ui-polish --auto    # 执行工作流
 
 | 场景 | 步骤数 | 描述 | 命令 |
 |------|--------|------|------|
-| **ui-polish** | 74 步 | 前端美化 + 设计（交互式模式：UI美化/仅设计/品牌系统/Impeccable/落地页） | `/ui-polish` |
+| **ui-polish** | 76 步 | 前端美化 + 设计（交互式模式：UI美化/仅设计/品牌系统/Impeccable/落地页/3D Hero） | `/ui-polish` |
 | **new-project** | 70 步 | 从零开始新项目（设计基准 → shape 简报 → Open Design + Impeccable） | `/new-project` |
 | **review** | 45 步 | 代码审查 + 安全审计（交互式模式：代码审查/全量审计/仅分析/安全深度/质量工具链/AI设计）。安全深度模式含响应头/SkillSpector/ReDoS/CORS/日志脱敏/密钥/敏感文件 | `/review` |
 | **bugfix** | 35 步 | Bug 修复（问题复现 → 根因定位 → 修复 → PR → 回归测试） | `/bugfix` |
@@ -623,7 +623,7 @@ mix-coding/
 │   ├── scenes/               # 场景定义（27 个 JSON；本层优先于 claude-scene/scenes）
 │   ├── commands/             # Slash commands（34 个 .md：27 个工作流 + 7 个非场景命令：/build /docs /loop-start /loop-status /others /report /report-fix）
 │   ├── rules/                # 项目规则（conditional/ 按需加载，含 anti-slop 反套娃设计标准 + baton-loop 多页站点接力模式）
-│   ├── skills/               # Claude Skills（54 个：43 个通用 + 11 个 speckit）
+│   ├── skills/               # Claude Skills（55 个：44 个通用 + 11 个 speckit）
 │   ├── agents/               # 12 个 Agent
 │   ├── reports/              # 审计报告（含 harness-audit 12 维评分）
 │   ├── knowledge/            # 知识索引
@@ -794,9 +794,9 @@ claude plugins install compound-engineering@anthropic
 
 ## 📊 集成全景
 
-> 共集成 **108 个外部组件，每一类都在本仓库里数得出来**：本地 Skills 54 个 + 启用的 MCP 3 个 + npm 包 23 个 + 外部工具 28 个
+> 共集成 **109 个外部组件，每一类都在本仓库里数得出来**：本地 Skills 55 个 + 启用的 MCP 3 个 + npm 包 23 个 + 外部工具 28 个
 
-### 本地 Skills（54 个，`.claude/skills/`)
+### 本地 Skills（55 个，`.claude/skills/`)
 
 | Skill | 来源 | 功能 |
 |-------|------|------|
@@ -805,6 +805,7 @@ claude plugins install compound-engineering@anthropic
 | `web-design-engineer` | ConardLi | OKLCH 色彩 + 6步工作流 + 反 AI 套路 |
 | `impeccable` | — | 27 反模式规则 + 12 LLM 批判规则，去塑料感 |
 | `landing-page-design` | elayadesign（MIT） | 落地页完整系统：A 部分结构/版式/转化文案/SEO + B 部分字号刻度/间距表/圆角公式/hero/图标/动效曲线/交付清单。`ui-polish` 的 `landing_page` 模式调用 |
+| `threeui` | MengTo/threeui（MIT） | React + Three.js 3D 组件目录的选用与 Hero 背景集成配方：组件选型三问、调参顺序、响应式降级、性能收尾、reduced-motion。`ui-polish` 的 `three_d_hero` 模式调用 |
 | `ai-friendly-web-design` | ianho7 | 语义 HTML / ARIA 可访问性 |
 | `awesome-design-md` | VoltAgent | 5 品牌 DESIGN.md（Vercel/Linear/Stripe/Notion/Apple），已升级为直接读 Open Design 品牌库文件 |
 | `mattpocock` | Matt Pocock | 含 29 个子技能（TS/工程/生产力） |

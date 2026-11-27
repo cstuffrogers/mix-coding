@@ -6547,3 +6547,29 @@ main（落后本地 34 提交）+ 3 个旧 feature 分支。处理：
 
 修复后全量 **1656/1656** 通过，lint 零引入（12 个既有基线错误不在本会话范围）。amend 进根提交
 并 force-push，GitHub main = `13bcda0`，树哈希本地=远程一致。详见 ADR-050。
+
+### ThreeUI Skill 集成（3D Hero 背景，F013 / ADR-051）
+
+用户选方式 1（以 skill 形式补入 ThreeUI）后落地。MengTo/threeui（MIT，React + Three.js +
+React-Three-Fiber 交互式 3D 组件目录，npm `@designcodeio/threeui`）作为设计表现层参考，不整库
+vendor、不引入 npm 依赖，挂到 /ui-polish 新增的 three_d_hero 模式（不默认开）。
+
+**改动清单**：
+
+1. **Skill 落位**：新建 `.claude/skills/threeui/SKILL.md`（frontmatter + 安装、组件选型三问、
+   Hero 背景集成配方、响应式/reduced-motion/性能收尾），并镜像 `.agents/skills/threeui/`
+   （`diff -r` 字节一致，pi 侧加载镜像）。
+2. **引擎接入**：`claude-scene/src/lib/conditions.js` 新增 `threeui_available`（findResourceDir
+   探测 SKILL.md，口径对齐 landing_page_design_available）与 `three_d_hero`（selected_modes 含该模式）；
+   `claude-scene/src/handlers/skill-runner.js` SKILL_PATHS 注册 `threeui`。
+3. **场景挂载**：`ui-polish.json` 新增 three_d_hero 模式选项 + step 0.08（declare-system pre-flight）+
+   step 9.54（ship-checklist 交付核对），与 landing_page 的 0.07/9.53 结构对齐；
+   `.claude/scenes/ui-polish.json` ↔ `claude-scene/scenes/ui-polish.json` 双镜像同步；
+   trigger_keywords 补 3D/three.js/3D首屏/hero 背景/webgl 等触发词，description 补「3D Hero 背景」。
+4. **文档守卫**：README.md / README_EN.md 技能表新增 threeui 行，Skills 计数 54→55、通用 43→44、
+   ui-polish 74→76 步、总步数 599→601、外部组件 108→109；INSTALL.md 补 threeui 安装说明；
+   `scripts/scenes-stats.json` 重新生成（27 场景 / 601 步）。
+
+**验证**：`check-doc-counts.cjs` / `check-readme-stats.cjs` / `audit-scenes.mjs` /
+`check-dead-actions.cjs` / `check-tool-steps.cjs` 全绿；`npm test` 1656 全过；`npm run lint`（ESLint）
+干净（biome 的 CRLF 基线错误为既有、非本次引入）。详见 ADR-051。

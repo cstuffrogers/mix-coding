@@ -172,6 +172,22 @@
         "npm test 1656 全过、lint 零新增（12 基线错误留在既有代码不动）、init.sh 通过；progress.md + DECISIONS.md(ADR-048) 更新"
       ],
       "assigned_scene": "/feature"
+    },
+    {
+      "id": "F013",
+      "name": "ThreeUI Skill 集成（3D Hero 背景）",
+      "description": "引入 MengTo/threeui（MIT，React + Three.js 交互式 3D 组件目录）作为设计表现层 skill：记录安装方式（npm @designcodeio/threeui）、组件选型三问、Hero 背景集成完整配方（复制→调参→响应式→性能收尾）、reduced-motion 与资源释放要点。不整库 vendor、不引入 npm 依赖，仅作 skill 参考；挂到 /ui-polish 新增的 three_d_hero 模式（pre-flight step 0.08 + 交付核对 step 9.54），不默认开。",
+      "status": "done",
+      "priority": "medium",
+      "definition_of_done": [
+        "新建 .claude/skills/threeui/SKILL.md 并镜像 .agents/skills/threeui/SKILL.md（diff 字节一致）",
+        "conditions.js 新增 threeui_available（findResourceDir 探测 SKILL.md）与 three_d_hero（selected_modes 含 three_d_hero）两个条件",
+        "skill-runner.js SKILL_PATHS 注册 'threeui' → .claude/skills/threeui/SKILL.md",
+        "ui-polish.json 新增 three_d_hero 模式选项 + step 0.08（declare-system）+ step 9.54（ship-checklist），.claude ↔ claude-scene 双镜像同步，trigger_keywords 补 3D 相关词，description 补 3D Hero",
+        "README.md / README_EN.md 技能表新增 threeui 行，Skills 计数 54→55、通用 43→44、ui-polish 74→76 步、总步数 599→601、外部组件 108→109，守卫脚本全绿",
+        "scripts/scenes-stats.json 重新生成（27 场景 / 601 步）；npm test 1656 全过、npm run lint 干净；progress.md + DECISIONS.md(ADR-051) 更新"
+      ],
+      "assigned_scene": "/feature"
     }
   ],
   "milestones": [

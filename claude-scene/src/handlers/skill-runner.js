@@ -40,6 +40,8 @@ const SKILL_PATHS = {
   // MIT（非 CC BY-SA）：elayadesign/ai-design-skills 的落地页设计系统，
   // 署名与改动清单见目录内 NOTICE.md。
   'landing-page-design': '.claude/skills/landing-page-design/SKILL.md',
+  // ThreeUI：React + Three.js 3D 组件目录的选用与 Hero 背景集成配方（MIT）。
+  'threeui': '.claude/skills/threeui/SKILL.md',
   ...Object.fromEntries(SPECKIT_SKILLS.map((n) => [n, `.claude/skills/${n}/SKILL.md`])),
   'repomix': '.claude/skills/repomix/SKILL.md',
   // 薄壳技能：只依赖 SKILL.md 里的离线对照表，完整指南走 `npx modern-web-guidance`。

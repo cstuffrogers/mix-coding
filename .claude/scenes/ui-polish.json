@@ -2,7 +2,7 @@
   "scene_id": "ui-polish",
   "workflow": "ui-polish",
   "name": "前端美化 + 设计",
-  "description": "前端美化与 AI 辅助设计合并。可选模式：UI 美化 / 仅设计 / 品牌系统 / Impeccable 打磨 / 落地页设计",
+  "description": "前端美化与 AI 辅助设计合并。可选模式：UI 美化 / 仅设计 / 品牌系统 / Impeccable 打磨 / 落地页设计 / 3D Hero 背景",
   "trigger_keywords": [
     "美化",
     "UI优化",
@@ -16,7 +16,14 @@
     "落地页",
     "landing page",
     "营销页",
-    "转化率"
+    "转化率",
+    "3D",
+    "three",
+    "three.js",
+    "3D首屏",
+    "3D 背景",
+    "hero 背景",
+    "webgl"
   ],
   "mode_selection": {
     "prompt": "选择美化/设计模式（可多选）：",
@@ -49,6 +56,12 @@
         "id": "landing_page",
         "label": "落地页设计",
         "description": "landing-page-design（MIT）：页面结构 + 转化文案 + 字号/间距/圆角/动效数值裁决 + 交付清单",
+        "default": false
+      },
+      {
+        "id": "three_d_hero",
+        "label": "3D Hero 背景",
+        "description": "ThreeUI（MIT）：React + Three.js 3D 组件选型与 Hero 背景集成配方 + 性能/无障碍收尾",
         "default": false
       }
     ],
@@ -129,6 +142,20 @@
       },
       "description": "Pre-flight（落地页模式）: 声明 A 部分结构/文案与 B 部分视觉系统基线 —— 版式类型、hero 文案公式、字号刻度、间距表、圆角公式、动效曲线，并给出与品牌预设的裁决顺序",
       "condition": "landing_page && landing_page_design_available",
+      "timeout": 240
+    },
+    {
+      "step": 0.08,
+      "layer": "design-intelligence",
+      "service": "SkillRunner",
+      "action": "invokeSkill",
+      "params": {
+        "skill": "threeui",
+        "subcommand": "declare-system",
+        "dimensions": ["selection", "integration", "performance"]
+      },
+      "description": "Pre-flight（3D Hero 模式）: 声明 ThreeUI 3D 组件选型与 Hero 背景集成基线 —— 组件选型三问、调参顺序、响应式降级、性能收尾与无障碍要求，并给出与设计令牌的裁决顺序",
+      "condition": "three_d_hero && threeui_available",
       "timeout": 240
     },
     {
@@ -534,6 +561,20 @@
       },
       "description": "落地页交付清单核对：一提案一受众一主行动 / 首屏不抢 CTA / 字号全落刻度 / 间距全出表 / 嵌套圆角公式 / 无单边边框与背景渐变 / tagline reveal / 状态集 / 404+法务+表单校验+favicon+meta+alt",
       "condition": "landing_page && landing_page_design_available",
+      "timeout": 240
+    },
+    {
+      "step": 9.54,
+      "layer": "design-intelligence",
+      "service": "SkillRunner",
+      "action": "invokeSkill",
+      "params": {
+        "skill": "threeui",
+        "subcommand": "ship-checklist",
+        "dimensions": ["selection", "integration", "performance"]
+      },
+      "description": "3D Hero 交付清单核对：3D 元素有明确任务 / 仅复制用到的组件 / Canvas 限 dpr 且容器铺满 / 颜色动效服从设计令牌 / 移动端有降级 / 已处理 reduced-motion / 页面隐藏暂停渲染 / 首屏 60fps 且 LCP 未被拖垮",
+      "condition": "three_d_hero && threeui_available",
       "timeout": 240
     },
     {

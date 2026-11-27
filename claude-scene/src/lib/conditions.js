@@ -57,6 +57,10 @@ const SIMPLE_CONDITIONS = {
   // 裁决规则写在 .claude/skills/landing-page-design/SKILL.md 文末附录。
   landing_page: (ctx) => Array.isArray(ctx?.selected_modes) && ctx.selected_modes.includes('landing_page'),
 
+  // ui-polish 的「3D Hero 背景」模式：选了才跑 0.08 / 9.54 两个 threeui 步骤。
+  // 不默认开：3D 是表现层手段，只有用户明确要做 3D 首屏时才介入，避免对普通美化场景强加。
+  three_d_hero: (ctx) => Array.isArray(ctx?.selected_modes) && ctx.selected_modes.includes('three_d_hero'),
+
   user_confirmed_open_design: (ctx) =>
     ctx.user_confirmed_open_design === true,
 
@@ -108,6 +112,12 @@ const SIMPLE_CONDITIONS = {
 
   landing_page_design_available: () => {
     return existsSync(join(findResourceDir('skills', 'landing-page-design'), 'SKILL.md'));
+  },
+
+  // ThreeUI（MengTo/threeui）：React + Three.js 3D 组件目录的选用与 Hero 背景集成配方。
+  // 与 landing-page-design 同为「设计表现层」技能，条件口径一致：看 SKILL.md 在不在。
+  threeui_available: () => {
+    return existsSync(join(findResourceDir('skills', 'threeui'), 'SKILL.md'));
   },
 
   // `frontend_involved` 只认 prompt 里的「前端/UI/界面/页面/组件/样式/设计」，
