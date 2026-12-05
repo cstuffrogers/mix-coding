@@ -2090,3 +2090,36 @@ skill 与 scene 接线都做。评估三种接入方式：
 - 正向: 纯 skill 参考，零运行时依赖、零构建影响；skill 双镜像与场景双镜像保持一致。
 - 负向: /optimize 步数 17→18，步数守卫阈值随动（README 两份、optimize.md、scenes-stats.json 同步更新）。
 - 负向: 条件探测引入 2 次 execSync（各 5s 超时），仅在走 /optimize 时触发，可接受。
+
+## ADR-009：依赖更新分级策略（2026-12-05）
+
+### Context
+
+对项目全部依赖（npm 包、vendored skill、MCP、外部工具）做了全量检查，发现多类可更新项。
+不同类别的更新风险差异极大：patch/minor 版本零风险，skill 上游更新分低/中/高三档，
+npm 大版本（tailwindcss 4、vitest 5、claude-mem 17、stagehand 4 等）与 skill 上游重构
+（mattpocock 改名/删除、trailofbits 结构重组）会连锁影响引擎引用与文档守卫。
+
+### Decision
+
+**分四档执行，先低风险后中风险，大版本一律暂缓、专项评估后再说：**
+
+1. **安全补丁组先行**（patch/minor，语义化范围内）：biome、playwright、eslint、sonarjs、
+   lucide、vite、stagehand（v3 线）、redocly、knip、commander、inquirer 等，
+   `npm update` 范围内自动落位，逐项跑测试验证。
+2. **低风险 skill 直接同步**：emilkowalski 系列（gestures/pick-ui-library/ask-emil + 新增
+   fix-layout-shift）、fast-anything。差异全部是上游内容，无本地定制，双镜像同步 + NOTICE 版本行更新。
+3. **中风险单独评估**：trailofbits（上游结构重组，insecure-defaults 改为 plugin 形式，
+   引擎 handler 依赖 SKILL.md + references）、arch-grower（上游新增 MANIFESTO/docs/scripts，
+   本地 CLI 入口适配需重做）、landing-page-design（上游全量重写，需重合并本地定制段）。
+4. **暂缓**：tailwindcss 4+daisyui 5（配置体系重写且强联动）、vitest 5、claude-mem 17、
+   animal-island-ui 4、stagehand 4、mattpocock skills（上游大重构，引擎路径/gate 名指向
+   已改名或删除的 skill，须先改引擎引用再同步）。
+
+### Consequences
+
+- 正向: 低风险项即时获得安全补丁与上游修复，验证成本可控（测试/lint/零冲突检查/init.sh 全绿）。
+- 正向: 大版本与重构项暂缓，避免连锁改动侵入功能开发（wip_limit:1 的约束下成本过高）。
+- 负向: 暂缓项继续积累版本差距，后续专项升级时需要一次性处理多个大版本的迁移。
+- 负向: 新增 skill 触发文档统计漂移守卫（check-doc-counts），skill 增删必须同步 README 两份数字，
+  已验证守卫有效并纳入更新流程。

@@ -2,7 +2,7 @@
   "$schema": ".claude/harness-templates/feature_list.schema.json",
   "project": "Mix-Coding System",
   "version": "1.0.0",
-  "last_updated": "2026-11-28",
+  "last_updated": "2026-12-05",
   "wip_limit": 1,
   "features": [
     {
