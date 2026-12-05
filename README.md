@@ -623,7 +623,7 @@ mix-coding/
 │   ├── scenes/               # 场景定义（27 个 JSON；本层优先于 claude-scene/scenes）
 │   ├── commands/             # Slash commands（34 个 .md：27 个工作流 + 7 个非场景命令：/build /docs /loop-start /loop-status /others /report /report-fix）
 │   ├── rules/                # 项目规则（conditional/ 按需加载，含 anti-slop 反套娃设计标准 + baton-loop 多页站点接力模式）
-│   ├── skills/               # Claude Skills（56 个：45 个通用 + 11 个 speckit）
+│   ├── skills/               # Claude Skills（57 个：46 个通用 + 11 个 speckit）
 │   ├── agents/               # 12 个 Agent
 │   ├── reports/              # 审计报告（含 harness-audit 12 维评分）
 │   ├── knowledge/            # 知识索引
@@ -794,9 +794,9 @@ claude plugins install compound-engineering@anthropic
 
 ## 📊 集成全景
 
-> 共集成 **110 个外部组件，每一类都在本仓库里数得出来**：本地 Skills 56 个 + 启用的 MCP 3 个 + npm 包 23 个 + 外部工具 28 个
+> 共集成 **111 个外部组件，每一类都在本仓库里数得出来**：本地 Skills 57 个 + 启用的 MCP 3 个 + npm 包 23 个 + 外部工具 28 个
 
-### 本地 Skills（56 个，`.claude/skills/`)
+### 本地 Skills（57 个，`.claude/skills/`)
 
 | Skill | 来源 | 功能 |
 |-------|------|------|

@@ -369,7 +369,7 @@ mix-coding/
 │   │   ├── mobile-optimize.json mobile-e2e.json mobile-onboard.json
 │   ├── commands/             # Slash commands (34 .md files: 27 workflows + 7 non-scene entries: /build /docs /loop-start /loop-status /others /report /report-fix)
 │   ├── rules/                # Project rules (conditional/ on-demand: core-rules / workflows / enhancements / 13 files)
-│   ├── skills/               # Claude Skills (56: 45 core + 11 speckit)
+│   ├── skills/               # Claude Skills (57: 46 core + 11 speckit)
 │   └── agents/               # 12 Agents (PM/Architect/UX/Reviewer/Constitutional-validator/test-engineer/security-engineer/database-architect/devops-engineer + mobile-reviewer/mobile-security/mobile-perf)
 │
 ├── .specify/                 # Spec-Kit config (templates / scripts / memory)
@@ -467,9 +467,9 @@ claude plugins install compound-engineering@anthropic
 
 ## 📊 Integration Overview
 
-> **110 external components, each counted in this repo**: 56 local skills + 3 active MCP servers + 23 npm packages + 28 external tools
+> **111 external components, each counted in this repo**: 57 local skills + 3 active MCP servers + 23 npm packages + 28 external tools
 
-### Local Skills (56, `.claude/skills/`)
+### Local Skills (57, `.claude/skills/`)
 
 | Skill | Source | Purpose |
 |-------|--------|---------|
