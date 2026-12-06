@@ -6748,12 +6748,24 @@ gitleaks 8.30.1 在 winget 源内已最新（「找不到可用的升级」）�
   （`.claude-plugin/` + `workflows/`），本地保留扁平 SKILL.md + references 是引擎适配的主动选择。
   只给 8 个 NOTICE 追加「2026-12-06 上游复核」记录。
 
-**受阻项**：
+**补做项（网络恢复后）**：
 
-- **hallmark / i-have-adhd 未同步**：GitHub 全程不稳——`Connection reset` / port 443 超时 21s /
-  `invalid index-pack output`，`git clone` 反复失败（含 `--filter=blob:none` 变体重试 6 轮）。
-  上游已知：hallmark `73d0644`→`04977e1`、i-have-adhd `8c712ab`→`96a92da`。留待网络恢复后补。
-- **awesome-design-md 5→134 品牌**：判定为素材扩充（本地 5 个品牌是自撰改写版），非更新，未做。
+- **i-have-adhd**：`8c712ab` → **`cac5dd3`**（上游又往前走了两个 commit）。上游新增
+  `disable-model-invocation: true` + `metadata.tags/category`，改写 §9「列表封顶 5 条」
+  （补了关键一句：展示规则不得限制分析/搜索/候选生成，也不得丢弃相关内容），换掉两处示例。
+  本地保留 frontmatter 精简策略（只留 name/description/license），正文取上游。
+- **hallmark 记分叉不覆盖**：上游已从「20 主题 + 57 slop-test」重构为 **154 行 SKILL + 18 个新
+  references**（anatomy / brand-truth / comp / craft / gates / dark-mode / data-viz / direction /
+  flow / fonts / imagery / layout / patterns / redesign / review-hero / review-finish /
+  scroll-choreography / texture），与本地 557 行分叉版（slop-test / contract / custom-craft /
+  themes / verbs / preview-examples / …）不同代。本地 SKILL.md 引用的 references 上游全没有、
+  上游新引用的本地全没有——直接覆盖会同时丢本地定制并断引用，故按 ADR-054「本地已改造」条款
+  只记分叉 + 立专项评估待办，不动文件。
+
+**未做项（判定为不需要）**：
+
+- **awesome-design-md 5→134 品牌**：本地 5 个品牌是自撰改写版，扩到上游 134 属素材增补而非更新。
+- **hurl / lychee**：手工二进制（`~/bin`），升级要 GitHub releases 下载，本轮 GitHub 全程不可达。
 
 **验证**：根 `npm test` 1666/1666 全过（132 文件，49.5s）、`npx eslint . --max-warnings 0` exit=0；
 `claude-scene` 侧同样 1666/1666 + eslint exit=0；文档计数守卫随 npm test 全绿（本轮未新增 skill 目录，

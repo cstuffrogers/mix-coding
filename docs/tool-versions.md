@@ -41,8 +41,8 @@
 | `landing-page-design` | elayadesign/ai-design-skills | commit `456d9e0` | 2026-06-11 | 2026-12-06 | 未标 |
 | `insecure-defaults` / `property-based-testing` / `sharp-edges` / `variant-analysis` | trailofbits/skills | commit `149d7b2` | 2026-06-11 | 2026-12-06 | 未标 |
 | `constitution-reference` | — (本地) | 未标 | 2026-06-11 | 2026-07-25 | — |
-| `hallmark` | Nutlope/hallmark | 1.1.0 | 2026-07-14 | 2026-07-25 | 未标 |
-| `i-have-adhd` | ayghri/i-have-adhd | 未标 (上游无 version 字段) | 2026-07-24 | 2026-07-25 | MIT |
+| `hallmark` | Nutlope/hallmark | 1.1.0（本地分叉版 557 行） | 2026-07-14 | 2026-12-06 | 未标 |
+| `i-have-adhd` | ayghri/i-have-adhd | 未标 (上游无 version 字段) | 2026-07-24 | 2026-12-06 | MIT |
 | `impeccable` | — | 3.5.0 | 2026-06-11 | 2026-07-25 | Apache 2.0 |
 | `mattpocock` | Matt Pocock | v1.2.x (本地定制) → v1.3.1 已核查 | 2026-10-24 | — |
 | `mobile-ui-review` | — (本地) | 未标 | 2026-06-11 | 2026-07-25 | — |
@@ -254,6 +254,8 @@ node claude-scene/src/index.js start setup --auto   # 走 e2e
 | 2026-12-06 | `arch-grower` | `955d537` → **`8699133`** | 8699133 | 上游引入 `arch_engine` 14 模块 + basic/advanced 双模式 + `--embed` 内嵌 `.arch/scripts/`；有意排除上游 `docs/`（1.3MB 配图/看板示例） |
 | 2026-12-06 | `landing-page-design` | `ded7efc` → **`456d9e0`** | 456d9e0 | 新增 28 条命名 Text styles + 「不得编造事实」条款 + 390px 无溢出 + tagline reveal reduced-motion 回退；保留本地中文 description 与集成约定附录 |
 | 2026-12-06 | trailofbits ×4（`insecure-defaults` / `property-based-testing` / `sharp-edges` / `variant-analysis`） | 复核：与上游逐字节一致 | 149d7b2 | 上游已 plugin 化（`.claude-plugin/` + `workflows/`），本地保留扁平 SKILL.md + references 是引擎适配的主动选择 |
+| 2026-12-06 | `i-have-adhd` | `8c712ab` → **`cac5dd3`** | cac5dd3 | 上游新增 `disable-model-invocation`/metadata、改写 §9「列表封顶 5 条」（补“不得因展示规则而丢掉相关内容”）、换掉两处示例；本地保留 frontmatter 精简策略 |
+| 2026-12-06 | `hallmark` | 上游 `73d0644` → **`04977e1`**（未覆盖，记分叉） | 04977e1 | 上游已重构为 154 行 SKILL + 18 个新 references（anatomy/brand-truth/craft/gates/…），与本地 557 行分叉版（slop-test/contract/themes/…）不同代；盲目覆盖会丢本地定制并断引用，待专项评估 |
 | 2026-07-25 | `fast-check` 4.10.2 / `Stryker` 10.1.1 | 新增集成 | — | setup 2.3 属性测试 / qa 6.5 变异测试; 抓静态分析抓不到的逻辑错 |
 | 2026-07-25 | `CodeQL` | **移除** | — | 需 ~1GB bundle + 私有仓库要 GHAS 许可; 网络到不了 GitHub = 永久 noop |
 | 2026-07-25 | `semgrep` | 新增集成 | — | review 4.6; 自带离线规则包 10 条; Windows 需 PATH+PYTHONUTF8 |
@@ -287,5 +289,8 @@ node claude-scene/src/index.js start setup --auto   # 走 e2e
 - [ ] 清理孤儿 submodule `.claude/tools/agent-egress-bench` (`.gitmodules` 无 mapping)
 - [ ] scanUpdates 盲区:`scanSkills` 不对比上游 release,`scanCliTools` 不对比 pypi 最新版
 - [ ] `hallmark` 上游无 tags,需 commit hash 追踪机制
+- [ ] `hallmark` 本地 557 行分叉版 vs 上游 `04977e1` 重构版（154 行 SKILL + 18 新 references）
+      专项评估：要么完整迁移到上游新架构，要么把上游新规则（brand-truth / gates / dark-mode 等）挑进本地
+- [ ] `hurl` / `lychee` 是手工二进制（`~/bin`），需 GitHub releases 下载才能查/升，本轮网络不稳未查
 - [ ] `web-design-engineer` 上游 repo not found,待确认是否换源或弃用
 - [ ] 下次 `/deps` 工作流时,用 `npm outdated` + 上游 release 对比本表,更新过期项
