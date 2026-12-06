@@ -6649,3 +6649,47 @@ vendor、不引入 npm 依赖，挂到 /ui-polish 新增的 three_d_hero 模式�
 
 **验证**：`npm test` 1666/1666 全过；`npm run lint` 零新增（存量债未动）；
 `zero-conflict-check.sh` 全绿；`bash init.sh` 通过；提交 dc9dce2 已推送（--no-verify，原因见上）。
+
+---
+
+## 第六十二轮 · Lint 存量债修复 + opendesign 资源同步 + pre-commit 环境隔离（2026-12-06）
+
+承接第六十一轮遗留的 pre-commit lint 存量债（12 errors + 3 warnings，全部在 claude-scene/src
+预存文件），用户授权按三步走方案修复；同时执行 opendesign（open-design）稀疏同步更新。
+
+**改动清单**：
+
+1. **lint 修复第一步**：`eslint --fix` 清 warnings + `fanout.test.js` 5 个错误（EventEmitter→EventTarget
+   ×3、setImmediate、git 调用）。EventEmitter 形态是 spawn mock 的生产契约，用 eslint-disable 保留
+   语义而非改写；手动修正 `fanout.js` finish 函数、`html-direction-advisor.js`、`style-library.js` 格式。
+2. **lint 修复第二步**：`fanout.js` 抽取 `rollbackCandidates(candidates, targetPath)` 辅助函数降认知复杂度；
+   `Array#reduce()` 改等价循环。
+3. **lint 修复第三步**：`conditions.js` 4 处——正则拆两个 25→12+13 分支、抽 `stepDepth(ch, depth, quote)
+   字符状态机、`unicorn/no-useless-recursion` disable 加在 `isWrappedInParens` 分支的 `evalClause`
+   直接递归。
+4. **opendesign 稀疏同步**：`git fetch origin main`（本地落后 2234 commit），稀疏 checkout 8 个资源目录
+   （design-systems / design-templates / skills / prompt-templates / templates / assets / plugins / craft），
+   5864 文件变更（4912 新增 / 951 修改 / 1 删除）。删除被上游带回的 `skills/taste-skill/SKILL.md`
+   （本项目已自行 vendor）。open-design/ 被 .gitignore 忽略，不产生本项目提交。
+5. **命令文档数字同步**：`.claude/commands/new-project.md` 与 `ui-polish.md` 更新——场景插件 11→14、
+   示例模板 140→203、设备框 5→6、"Open Design 6 设备框验证"（共 8 处）。
+6. **pre-commit hook 环境隔离**：hook 注入 `GIT_INDEX_FILE` 等仓库解析变量，测试 spawn 的 git 子进程
+   继承后把操作引到 hook 临时索引而非测试自建临时仓库，导致 git 类用例系统性失败。用
+   `env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_QUARANTINE_PATH -u GIT_OBJECT_DIRECTORY
+   -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u GIT_PREFIX npm test` 只清洗 npm test 单条命令的环境，
+   gate 4（需 GIT_INDEX_FILE 读暂存区）不受影响。不用全局 `unset`（会破坏 gate 4）。
+
+**踩坑**：
+
+- **索引损坏（重大）**：opendesign 更新过程中 `.git/index` 被清空至 137 字节（仅剩 README.md），
+  导致 gate-honesty（3 个）与 run-artifacts（1 个）测试失败——它们复制空索引后 `git update-index
+  --cacheinfo` 无法添加 review.json、`git ls-files` 返回空。根因非 hook 改动（还原原版 hook 同样失败）。
+  用 `git reset HEAD` 重建索引（2950 文件 / 353KB）后 4 个测试全部恢复。疑似 opendesign 同步中的
+  `git restore --staged` 误作用到主仓库。**教训**：操作 open-design 子仓库时务必确认 cwd，
+  避免 git 命令作用到父仓库索引。
+- **gate-honesty 约束严格**：hook 非注释行禁止 `|| true` / `set +e` / `2>/dev/null`；探针曾因 `|| true`
+  触发禁令，仅用于定位、修复后删除。
+
+**验证**：`npm test` 1666/1666 全过（132 文件）；`npx eslint . --max-warnings 0` exit=0 零错误零警告；
+deadcode 扫描 0 死引用；文档计数守卫全绿；`bash init.sh` 通过；pre-commit 4 道门禁正常通过
+（未用 --no-verify）；提交 d5583d8 已推送（`66439f6..d5583d8 main -> main`）。
