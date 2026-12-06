@@ -135,13 +135,17 @@
 | restic | 0.20.0 | ✅ 已升级（0.19.1 → 0.20.0，包 ID `restic.restic`） |
 | gitleaks | 8.30.1 | ✅ winget 源内已最新 |
 | crapper | 0.1.0 | 上游无 tags，无可比版本 |
-| hurl | 8.0.1 | ⚠️ 手工二进制（`~/bin`），需 GitHub 下载，本轮未查 |
-| lychee | 0.24.2 | ⚠️ 手工二进制（`~/bin`），需 GitHub 下载，本轮未查 |
-| sqlfluff / trivy / shellcheck / bruno | 未安装 | 按需安装，无版本可查 |
+| hurl | 8.1.0 | ✅ 已升级（8.0.1 → 8.1.0，winget `Orange-OpenSource.Hurl` 装后拷进 `~/bin`） |
+| lychee | 0.24.2 | ✅ 已是 crates.io 最新（`max_stable_version 0.24.2`），无需下载 |
+| sqlfluff | 4.6.0 | ✅ 已安装（`pip install -U sqlfluff`，PyPI 可靠） |
+| bruno CLI | 4.4.0 | ✅ 已安装（`npm i -g @usebruno/cli`，命令 `bru`） |
+| trivy | 0.77.0 | ⏳ winget `AquaSecurity.Trivy` 下载中（GitHub releases 阻塞，后台重试） |
+| shellcheck | 0.11.0 | ⏳ winget `koalaman.shellcheck` 下载中（同上） |
 
-> **Windows 提示**：`pip install` 装的 `semgrep.exe` 是 shim，按名 exec `pysemgrep`；
-> 若 `~\AppData\Roaming\Python\Python3xx\Scripts` 不在 PATH，会报
-> `executing pysemgrep failed`。跑之前先 `export PATH="$APPDATA/Python/Python314/Scripts:$PATH"`。
+> **Windows 提示**：`pip install --user` 装的脚本都在
+> `%APPDATA%\Python\Python314\Scripts`（本轮已加进用户 PATH）。该目录里的 `semgrep.exe` 是 shim，
+> 按名 exec `pysemgrep`；若该目录不在 PATH，会报 `executing pysemgrep failed`。
+> 新开的终端才会继承这条 PATH（当前会话需 `export PATH="$APPDATA/Python/Python314/Scripts:$PATH"`）。
 
 > **核查命令**:
 > - Python: `uv tool list --updates` 或 `pip list --outdated`
@@ -240,6 +244,12 @@ node claude-scene/src/index.js start setup --auto   # 走 e2e
 | 日期 | 工具 | 变更 | Commit | 备注 |
 |------|------|------|--------|------|
 | 2026-12-06 | 根 npm 范围更新 | claude-mem 12.4.7→**12.7.5**、react/react-dom 19.2.7→**19.3.1**、@vitest/coverage-v8 4.1.9→**4.1.12**、pseudo-localization 3.1.2→**3.1.3** | — | `npm update`；vitest 本体锁 4.1.9 不动 |
+| 2026-12-06 | `hurl` | 8.0.1 → **8.1.0** | — | winget `Orange-OpenSource.Hurl` 装到临时目录后拷 exe+dll 进 `~/bin`（手工二进制维护方式不变），装完卸掉 winget 登记 |
+| 2026-12-06 | `lychee` | **0.24.2**（已是最新） | — | crates.io API 核实 `max_stable_version=0.24.2`；GitHub releases 之前不可达，故改用 crates.io 查真值 |
+| 2026-12-06 | `sqlfluff` | **4.6.0**（新装） | — | `pip install -U sqlfluff`；脚本落在 `%APPDATA%\Python\Python314\Scripts` |
+| 2026-12-06 | bruno CLI | **4.4.0**（新装） | — | `npm i -g @usebruno/cli`，命令 `bru` |
+| 2026-12-06 | 全局 npm 工具 | aislop **0.24.0**、@agentmemory/agentmemory **0.9.34**、@axe-core/playwright **4.14.1**、detox-cli **20.51.4**、pip **26.3** | — | patch/minor 直接升；`pnpm 12` / `playwright 1.65`+浏览器 / `bun 1.4` / `@react-native-community/cli 21` / `claude-mem 17` 属大版本，未动 |
+| 2026-12-06 | `Node.js` / `Git` / `trivy` / `shellcheck` | 下载受阻（非代码问题） | — | Node 26.12.1 的 MSI 需管理员权限（当前会话未提权→静默失败）；Git 2.56.1 与 trivy/shellcheck 的安装包都在 GitHub releases，`github.com:443` 全程间歇不可达 |
 | 2026-12-06 | claude-scene 依赖 | commander **15.1.0**、inquirer **14.3.2**、ora **9.4.1**、chalk **5.6.2** | — | 镜像 ETARGET → `--registry=https://registry.npmjs.org` |
 | 2026-12-06 | `@critiq/cli` / `@critiq/rules` | 0.4.0 → **0.5.0** / 0.4.0 → **0.4.1** | — | npm 显式安装；`npm run crap` 基线格式不变 |
 | 2026-12-06 | `.mcp` 子仓 pull | resend-mcp `ba4bca7`→**`862dab7`**(v2.32.0)、tavily-mcp `7bcf907`→**`a65282e`**(v0.2.23)、supabase-mcp 已最新、sentry-mcp 已最新 | — | 三个子仓 fast-forward + `npm/pnpm install` 重装 |
@@ -291,6 +301,9 @@ node claude-scene/src/index.js start setup --auto   # 走 e2e
 - [ ] `hallmark` 上游无 tags,需 commit hash 追踪机制
 - [ ] `hallmark` 本地 557 行分叉版 vs 上游 `04977e1` 重构版（154 行 SKILL + 18 新 references）
       专项评估：要么完整迁移到上游新架构，要么把上游新规则（brand-truth / gates / dark-mode 等）挑进本地
-- [ ] `hurl` / `lychee` 是手工二进制（`~/bin`），需 GitHub releases 下载才能查/升，本轮网络不稳未查
+- [ ] `hurl` 已升 8.1.0、`lychee` 已确认最新；剩余需下载项：`trivy 0.77.0` / `shellcheck 0.11.0`
+      （winget 下载 GitHub releases 阻塞，后台重试中）、`Git 2.56.1`（同上）
+- [ ] `Node 26.12.1` 需管理员权限（当前非提权，MSI 静默失败）；可行方案：下载 win-x64 zip 解到用户目录并前置 PATH
+- [ ] `Python 3.12.10` 未动（与现有 3.12.9 并存会造成 PATH 歧义，等下次重装/大版本时一并处理）
 - [ ] `web-design-engineer` 上游 repo not found,待确认是否换源或弃用
 - [ ] 下次 `/deps` 工作流时,用 `npm outdated` + 上游 release 对比本表,更新过期项
