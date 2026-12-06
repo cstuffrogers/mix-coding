@@ -2123,3 +2123,38 @@ npm 大版本（tailwindcss 4、vitest 5、claude-mem 17、stagehand 4 等）与
 - 负向: 暂缓项继续积累版本差距，后续专项升级时需要一次性处理多个大版本的迁移。
 - 负向: 新增 skill 触发文档统计漂移守卫（check-doc-counts），skill 增删必须同步 README 两份数字，
   已验证守卫有效并纳入更新流程。
+
+## ADR-053：pre-commit 环境隔离 + 子仓库操作的索引安全（2026-12-06）
+
+### Context
+
+pre-commit hook 在提交时被 git 注入 `GIT_INDEX_FILE`（指向 hook 临时索引）、`GIT_AUTHOR_*` 等仓库解析
+变量。测试套件里 spawn git 子进程的用例（fanout.test.js 的 worktree 操作、run-artifacts 的 `git ls-files`
+判据）会继承这些变量，把 git 操作引到 hook 的临时索引而非测试自建的临时仓库，导致 git 类用例系统性
+失败（fanout 14 个 handleFanoutBoard 用例 TypeError、run-artifacts 判据测试断言失败）。
+
+同时，在 open-design 子仓库（E:\auto-coding\open-design，被 .gitignore 忽略的独立 git 克隆）做
+稀疏同步时，`.git/index` 被清空至 137 字节（仅剩 README.md），导致 gate-honesty（3 个）与 run-artifacts
+（1 个）测试失败——它们复制空索引后 `git update-index --cacheinfo` 无法添加文件、`git ls-files`
+返回空。根因非 hook 改动（还原原版 hook 同样失败），是子仓库操作中的 git 命令误作用到父仓库索引。
+
+### Decision
+
+**pre-commit 环境隔离**：用 `env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_QUARANTINE_PATH
+-u GIT_OBJECT_DIRECTORY -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u GIT_PREFIX npm test` 只清洗 npm test
+单条命令的环境。不用全局 `unset`——全局 unset 会清除 gate 4 需要的 `GIT_INDEX_FILE`（gate 4 靠它读暂存区
+做 scenes-stats.json 同步校验）。gate-honesty.test.js 对 hook 脚本内容有严格约束：非注释行禁止
+`|| true` / `set +e` / `2>/dev/null`，必须含 `set -e` 与指定命令串，≥4 行 `echo '[pre-commit]` 标签，
+末行含「全部通过」，脚本必须 LF。
+
+**索引安全操作**：操作 git 子仓库（open-design、临时克隆等）时，执行 git 命令前必须 `pwd` 确认 cwd
+在子仓库内，避免 `git restore --staged` / `git read-tree` / `git rm --cached` 等索引写操作误作用到
+父仓库。索引损坏后用 `git reset HEAD` 重建（从 HEAD 树重建完整索引，工作树不动）。
+
+### Consequences
+
+- 正向: pre-commit 4 道门禁在正常环境（不带 --no-verify）下全部通过，lint 存量债修复后不再需要绕过。
+- 正向: 明确子仓库 git 操作的 cwd 确认流程，避免索引损坏这类隐蔽但破坏性大的问题。
+- 负向: `env -u` 清洗的变量清单需随 git 注入变量变化维护；若 git 新增注入变量影响测试，需补充清洗。
+- 教训: 索引损坏的症状（测试失败但代码无改动、还原 hook 仍失败）容易误判为测试本身问题或负载抖动，
+  应优先检查 `.git/index` 大小与 `git ls-files` 计数。
