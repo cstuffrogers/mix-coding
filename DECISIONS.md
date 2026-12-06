@@ -2158,3 +2158,44 @@ pre-commit hook 在提交时被 git 注入 `GIT_INDEX_FILE`（指向 hook 临时
 - 负向: `env -u` 清洗的变量清单需随 git 注入变量变化维护；若 git 新增注入变量影响测试，需补充清洗。
 - 教训: 索引损坏的症状（测试失败但代码无改动、还原 hook 仍失败）容易误判为测试本身问题或负载抖动，
   应优先检查 `.git/index` 大小与 `git ls-files` 计数。
+
+## ADR-054：外部依赖更新的四档分级与「本地适配层」保留原则（2026-12-06）
+
+### Context
+
+第六十一轮做了全量更新检查，把可更新项按风险分成四档（npm 范围内依赖 / `.mcp` 上游仓库 /
+外部 CLI / vendored skills）。第六十二、六十三轮实际执行时反复遇到三类判断无法用「保守/激进」二分：
+
+1. 上游 skill 被整体重写（code-review-graph v2.4.0 把 7 个子 skill 的步骤全换了），但本地版本带着
+   引擎适配的补丁（本项目 light 模式没有 `code-review-graph` MCP server，本地加了中文 MCP↔CLI 映射表）；
+2. 上游仓库体积里大半是技能运行不需要的素材（arch-grower 的 `docs/` 1.3MB 配图与看板 HTML）；
+3. 外部 CLI 的大版本（Node 25→26、Python 3.12.9→3.12.10、typescript 5→7）不属于「顺手更新」范围。
+
+### Decision
+
+**分档处置**：
+
+- **第 1 档（锁文件内依赖）**：`npm update` 即可，只要测试全绿就合并；镜像缺版时切官方
+  `--registry=https://registry.npmjs.org` 重试，不改镜像默认配置。
+- **第 2 档（`.mcp` 子仓）**：fast-forward 拉上游，随后**必须**重装依赖（npm/pnpm），并跑
+  `tsc --noEmit`；pull 前确认子仓无本地改动。
+- **第 3 档（外部 CLI）**：pip / winget / uv 直接升到最新 patch/minor，不写入本仓库锁文件——
+  这些工具由本地包管理器决定版本，仓库只记「最后核查日期 + 实测版本」。
+- **第 4 档（vendored skills）**：分三种处置，不允许一刀切：
+  - **纯上游内容**（子 skill、references）→ 直接用上游覆盖；
+  - **带本地适配层**（中文说明、CLI 映射、模式差异）→ **以上游正文为基座重建，再把适配层追加回去**，
+    并把新增的语义差异写进适配层（code-review-graph 的 `refactor rename` 直接改文件这条必须写明）；
+  - **本地已改造过的素材型 skill**（awesome-design-md 5 品牌自撰改写、trailofbits 扁平化）→
+    **不跟随上游做结构改造**，只做「逐字节复核 + NOTICE 记录」。
+- **大版本 / 运行时升级**（Node、Python 解释器、typescript、vitest、tailwind、daisyui、eslint-plugin-unicorn 等）
+  一律不进常规更新，按 ADR-009 另立专项。
+
+**体积裁剪**：上游仓库里的 `docs/`（配图、示例看板、README 截图）与 `__pycache__`/`.pyc` 不入库，
+NOTICE 里写明「有意排除」及原因——这样下次对比上游时不会把它当成漏同步。
+
+### Consequences
+
+- 正向：更新不再是「整目录覆盖」，本地攒下的引擎适配补丁不会在同步中丢失。
+- 正向：四档分级让「哪些该做、哪些该等」有明确判据，不必每次重新讨论。
+- 负向：带适配层的 skill 每次上游重写都要人工做一次「基座 + 适配层」合并，成本高于直接覆盖。
+- 负向：排除 `docs/` 后，NOTICE 必须维护排除清单，否则后续核查会误判为漂移。

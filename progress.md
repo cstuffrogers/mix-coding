@@ -6693,3 +6693,76 @@ vendor、不引入 npm 依赖，挂到 /ui-polish 新增的 three_d_hero 模式�
 **验证**：`npm test` 1666/1666 全过（132 文件）；`npx eslint . --max-warnings 0` exit=0 零错误零警告；
 deadcode 扫描 0 死引用；文档计数守卫全绿；`bash init.sh` 通过；pre-commit 4 道门禁正常通过
 （未用 --no-verify）；提交 d5583d8 已推送（`66439f6..d5583d8 main -> main`）。
+
+---
+
+## 第六十三轮 · 四档维护全执行（依赖 / MCP 仓库 / 外部 CLI / vendored skills）（2026-12-06）
+
+承接第六十一轮的「更新检查报告」四档清单（只报告未执行），用户授权后本轮把四档全部执行完。
+
+**第 1 档 · npm 范围内依赖**：
+
+- 根 `package.json`：`npm update` → claude-mem **12.7.5**、react / react-dom **19.3.1**、
+  @vitest/coverage-v8 **4.1.12**、pseudo-localization **3.1.3**、@critiq/rules **0.4.1**。
+  vitest 本体锁 4.1.9 不动（大版本 5.1.2 属暂缓项）。
+- `claude-scene/`：commander **15.1.0**、inquirer **14.3.2**、ora **9.4.1**、chalk **5.6.2**。
+  首次 `npm update` 撞 npmmirror 缺版（`@aws-sdk/middleware-sdk-ec2@^3.972.75` ETARGET），
+  切 `--registry=https://registry.npmjs.org` 重试（9 分钟）后成功。
+- critiq：`@critiq/cli` **0.5.0** + `@critiq/rules` **0.4.1**（显式 `npm install -D`），
+  `npm run crap` 基线格式不变。
+- `.mcp` 子仓 npm 依赖：sentry-mcp `npm update` → @modelcontextprotocol/sdk **1.32.2**、
+  @sentry/node **9.47.2**、zod **3.25.76**、@types/node **22.20.7**（`npx tsc --noEmit` 通过）；
+  tavily-mcp `npm update` 换 2 个包。
+
+**第 2 档 · `.mcp` 上游仓库 pull**：resend-mcp `ba4bca7`→**`862dab7`**（v2.32.0，落后 76 commit）、
+tavily-mcp `7bcf907`→**`a65282e`**（v0.2.23，落后 54，含新增 `src/format-results.ts`、`src/safe-error.ts`
+与两个 `.test.mjs`）、supabase-mcp 与 sentry-mcp 已最新。三个子仓 fast-forward 后重装依赖
+（tavily `npm install`、resend/supabase `pnpm install`）。
+
+**第 3 档 · 外部 CLI**：act **0.2.98**、restic **0.20.0**（包 ID `restic.restic`）、
+pip 一次升 semgrep **1.188.0** / ruff **0.17.6** / skillspector **2.13.8**、
+`uv tool upgrade` specify-cli **1.4.9.dev0**（spec-kit HEAD `be0c8d6`）、kimi-cli **1.52.0**。
+gitleaks 8.30.1 在 winget 源内已最新（「找不到可用的升级」）。hurl / lychee 是手工二进制（`~/bin`），
+升级要 GitHub releases 下载，本轮网络不稳未查。
+
+**第 4 档 · vendored skills**：
+
+- **arch-grower**：`955d537` → **`8699133`**。上游这版引入 `scripts/arch_engine/` 14 个模块、
+  basic/advanced 双模式 SKILL、`arch_connect/disconnect/set_edge_contract` 工具、
+  `--role/--topology/--preset/--embed` 参数、MANIFESTO.md 与 topology_patterns.md、tests 1→5 文件。
+  双镜像同步，**有意排除上游 `docs/`**（1.3MB README 配图与示例看板 HTML，技能运行不需要）。
+  pytest 整体跑超时（600s），改按文件拆：test_patch 10 passed、test_invariants 23 passed、
+  test_kernel 16 passed（FoldRoundTrip 单例 13–22s），test_arch_cli 的 subprocess 流仍慢到超时；
+  最终用真实冒烟代替：`init --seed "…" --embed` → `.arch/scripts/` 内嵌、status/config 正常、
+  `export-ui` 导出 `.arch/dashboard.html` 成功。
+- **landing-page-design**：`ded7efc` → **`456d9e0`**。上游新增 28 条命名 Text styles（Heading 1-6 /
+  Title 1-5 / Body 1-6 / Button-lg~Xsm / Caption 1-5）、「不得编造事实」条款、390px 无溢出检查、
+  tagline reveal 的 reduced-motion 回退。合并策略：以上游正文为基座 → 换回本地中文 description →
+  去重后追加本地「本项目集成约定」附录，双镜像 493 行。
+- **code-review-graph**：v2.3.7 → **v2.4.0**。7 个子 skill 被上游整体重写（先 `get_minimal_context_tool`
+  再干活、5 次调用预算、`detail_level` 分级、refactor 走 `refactor_tool`→`apply_refactor_tool` 两步）。
+  本地保留并更新了中文「MCP ↔ CLI」映射表（本项目默认 light 模式没有该 MCP server），并写明 CLI 的两个
+  语义差异：`refactor rename` 直接改文件（没有 MCP 的确认两步）、`refactor suggest` / `dead_code` 只读。
+- **trailofbits ×4**（insecure-defaults / property-based-testing / sharp-edges / variant-analysis）：
+  与上游 `149d7b2` 逐字节一致（15 个文件 sha256 去 CR 对比），无需改实现；上游已 plugin 化
+  （`.claude-plugin/` + `workflows/`），本地保留扁平 SKILL.md + references 是引擎适配的主动选择。
+  只给 8 个 NOTICE 追加「2026-12-06 上游复核」记录。
+
+**受阻项**：
+
+- **hallmark / i-have-adhd 未同步**：GitHub 全程不稳——`Connection reset` / port 443 超时 21s /
+  `invalid index-pack output`，`git clone` 反复失败（含 `--filter=blob:none` 变体重试 6 轮）。
+  上游已知：hallmark `73d0644`→`04977e1`、i-have-adhd `8c712ab`→`96a92da`。留待网络恢复后补。
+- **awesome-design-md 5→134 品牌**：判定为素材扩充（本地 5 个品牌是自撰改写版），非更新，未做。
+
+**验证**：根 `npm test` 1666/1666 全过（132 文件，49.5s）、`npx eslint . --max-warnings 0` exit=0；
+`claude-scene` 侧同样 1666/1666 + eslint exit=0；文档计数守卫随 npm test 全绿（本轮未新增 skill 目录，
+README 的 57 skills / 111 外部组件计数不变）。
+
+**踩坑**：
+
+- 两个 npm 进程并发跑会抢同一 lock，puppeteer 被 pa11y-ci 链占用后 `EBUSY`；等前一个进程落盘即可。
+- Windows bash heredoc 里写 Python 路径要用正斜杠（`E:/tmp/...`），`\e\tmp` 会让 `pathlib` 报
+  FileNotFoundError。
+- `code-review-graph` 的 7 个子 skill 只有 `.claude/` 一份（`.agents/` 镜像里没有这个 skill），
+  批量写入时要按实际存在的目录写，否则 FileNotFoundError。

@@ -36,7 +36,10 @@
 |-------|---------|---------|---------|---------|---------|
 | `ai-friendly-web-design` | ianho7 | 未标 | 2026-06-11 | 2026-07-25 | 未标 |
 | `awesome-design-md` | VoltAgent | 未标 | 2026-06-11 | 2026-07-25 | 未标 |
-| `code-review-graph` | tirth8205 | v2.3.7 (已最新) | 2026-07-23 | 2026-07-25 | 未标 |
+| `code-review-graph` | tirth8205 | v2.4.0 | 2026-07-23 | 2026-12-06 | 未标 |
+| `arch-grower` | Tobi1chi/arch-grower | commit `8699133` | 2026-06-11 | 2026-12-06 | MIT |
+| `landing-page-design` | elayadesign/ai-design-skills | commit `456d9e0` | 2026-06-11 | 2026-12-06 | 未标 |
+| `insecure-defaults` / `property-based-testing` / `sharp-edges` / `variant-analysis` | trailofbits/skills | commit `149d7b2` | 2026-06-11 | 2026-12-06 | 未标 |
 | `constitution-reference` | — (本地) | 未标 | 2026-06-11 | 2026-07-25 | — |
 | `hallmark` | Nutlope/hallmark | 1.1.0 | 2026-07-14 | 2026-07-25 | 未标 |
 | `i-have-adhd` | ayghri/i-have-adhd | 未标 (上游无 version 字段) | 2026-07-24 | 2026-07-25 | MIT |
@@ -45,7 +48,7 @@
 | `mobile-ui-review` | — (本地) | 未标 | 2026-06-11 | 2026-07-25 | — |
 | `review-checklist` | — (本地) | 未标 | 2026-06-11 | 2026-07-25 | — |
 | `sec-bug-hunt` | — (本地) | 未标 | 2026-06-11 | 2026-07-25 | — |
-| `speckit-*` (11 个) | github/spec-kit | specify-cli 0.14.3.dev0 → 1.2.3 | 2026-10-24 | MIT |
+| `speckit-*` (11 个) | github/spec-kit | specify-cli 0.14.3.dev0 → 1.4.9.dev0 | 2026-12-06 | MIT |
 | `stack-knowledge` | — (本地) | 未标 | 2026-06-11 | 2026-07-25 | — |
 | `web-design-engineer` | ConardLi | 未标 (上游 repo not found) | 2026-06-11 | 2026-07-25 | 未标 |
 
@@ -91,18 +94,18 @@
 
 | 工具 | 类型 | 安装方式 | 最后核查 |
 |------|------|---------|---------|
-| specify-cli (spec-kit) | uv/Python | `uv tool install` | 2026-07-25 |
+| specify-cli (spec-kit) | uv/Python | `uv tool install` | 2026-12-06 |
 | seraphim-audit | uv/Python | `pip install git+...` | 2026-07-24 |
-| skillspector | uv/Python | `pip install git+...` | 2026-07-24 |
-| sqlfluff | uv/Python | `pip install` | 2026-07-24 |
-| semgrep | uv/Python | `pip install` | 2026-07-24 |
-| ruff | uv/Python | `pip install` | 2026-07-25 |
-| lychee | Rust 二进制 | brew/cargo/winget | 2026-07-24 |
-| hurl | Rust 二进制 | brew/winget | 2026-07-24 |
-| act | Go 二进制 | winget/brew | 2026-07-24 |
-| restic | Go 二进制 | winget/brew | 2026-07-25 |
-| trivy | Go 二进制 | winget/brew | 2026-07-24 |
-| gitleaks | Go 二进制 | winget/brew | 2026-07-24 |
+| skillspector | uv/Python | `pip install git+...` | 2026-12-06 |
+| sqlfluff | uv/Python | `pip install` | 2026-12-06 |
+| semgrep | uv/Python | `pip install` | 2026-12-06 |
+| ruff | uv/Python | `pip install` | 2026-12-06 |
+| lychee | Rust 二进制 | brew/cargo/winget | 2026-12-06 |
+| hurl | Rust 二进制 | brew/winget | 2026-12-06 |
+| act | Go 二进制 | winget/brew | 2026-12-06 |
+| restic | Go 二进制 | winget/brew | 2026-12-06 |
+| trivy | Go 二进制 | winget/brew | 2026-12-06 |
+| gitleaks | Go 二进制 | winget/brew | 2026-12-06 |
 | shellcheck | Haskell 二进制 | winget/brew | 2026-07-24 |
 | bruno | npm 全局 | `npm install -g` | 2026-07-24 |
 | biome | npx | 零安装 | 2026-07-24 |
@@ -114,8 +117,31 @@
 | Spectral | npx | 零安装 | 2026-07-24 |
 | markdownlint | npx | 零安装 | 2026-07-24 |
 | commitlint | npx | 零安装 | 2026-07-24 |
-| critiq | npm | `npm install -D` | 2026-07-24 |
-| crapper | Python | `pipx/uv tool install "git+https://github.com/unclebob/crapper"` | 2026-11-07 |
+| critiq | npm | `npm install -D` | 2026-12-06 |
+| crapper | Python | `pipx/uv tool install "git+https://github.com/unclebob/crapper"` | 2026-12-06 |
+| kimi-cli | uv/Python | `uv tool install kimi-cli` | 2026-12-06 |
+
+### 3.0 当前实测版本（2026-12-06）
+
+| 工具 | 实测版本 | 状态 |
+|------|---------|------|
+| semgrep | 1.188.0 | ✅ 已升级（1.165.0 → 1.188.0） |
+| ruff | 0.17.6 | ✅ 已升级（0.16.0 → 0.17.6） |
+| skillspector | 2.13.8 | ✅ 已升级（2.1.4 → 2.13.8） |
+| specify | 1.4.9.dev0 | ✅ 已升级（0.14.3.dev0 → 1.4.9.dev0，spec-kit HEAD `be0c8d6`） |
+| kimi-cli | 1.52.0 | ✅ 已升级（1.12.0 → 1.52.0） |
+| critiq / @critiq/rules | 0.5.0 / 0.4.1 | ✅ 已升级（0.4.0 / 0.4.0） |
+| act | 0.2.98 | ✅ 已升级（0.2.89 → 0.2.98） |
+| restic | 0.20.0 | ✅ 已升级（0.19.1 → 0.20.0，包 ID `restic.restic`） |
+| gitleaks | 8.30.1 | ✅ winget 源内已最新 |
+| crapper | 0.1.0 | 上游无 tags，无可比版本 |
+| hurl | 8.0.1 | ⚠️ 手工二进制（`~/bin`），需 GitHub 下载，本轮未查 |
+| lychee | 0.24.2 | ⚠️ 手工二进制（`~/bin`），需 GitHub 下载，本轮未查 |
+| sqlfluff / trivy / shellcheck / bruno | 未安装 | 按需安装，无版本可查 |
+
+> **Windows 提示**：`pip install` 装的 `semgrep.exe` 是 shim，按名 exec `pysemgrep`；
+> 若 `~\AppData\Roaming\Python\Python3xx\Scripts` 不在 PATH，会报
+> `executing pysemgrep failed`。跑之前先 `export PATH="$APPDATA/Python/Python314/Scripts:$PATH"`。
 
 > **核查命令**:
 > - Python: `uv tool list --updates` 或 `pip list --outdated`
@@ -213,6 +239,21 @@ node claude-scene/src/index.js start setup --auto   # 走 e2e
 
 | 日期 | 工具 | 变更 | Commit | 备注 |
 |------|------|------|--------|------|
+| 2026-12-06 | 根 npm 范围更新 | claude-mem 12.4.7→**12.7.5**、react/react-dom 19.2.7→**19.3.1**、@vitest/coverage-v8 4.1.9→**4.1.12**、pseudo-localization 3.1.2→**3.1.3** | — | `npm update`；vitest 本体锁 4.1.9 不动 |
+| 2026-12-06 | claude-scene 依赖 | commander **15.1.0**、inquirer **14.3.2**、ora **9.4.1**、chalk **5.6.2** | — | 镜像 ETARGET → `--registry=https://registry.npmjs.org` |
+| 2026-12-06 | `@critiq/cli` / `@critiq/rules` | 0.4.0 → **0.5.0** / 0.4.0 → **0.4.1** | — | npm 显式安装；`npm run crap` 基线格式不变 |
+| 2026-12-06 | `.mcp` 子仓 pull | resend-mcp `ba4bca7`→**`862dab7`**(v2.32.0)、tavily-mcp `7bcf907`→**`a65282e`**(v0.2.23)、supabase-mcp 已最新、sentry-mcp 已最新 | — | 三个子仓 fast-forward + `npm/pnpm install` 重装 |
+| 2026-12-06 | `sentry-mcp` / `tavily-mcp` (npm) | @modelcontextprotocol/sdk **1.32.2**、@sentry/node **9.47.2**、zod **3.25.76**、@types/node **22.20.7** | — | `npx tsc --noEmit` 通过 |
+| 2026-12-06 | `act` | 0.2.89 → **0.2.98** | — | winget |
+| 2026-12-06 | `restic` | 0.19.1 → **0.20.0** | — | winget，包 ID `restic.restic` |
+| 2026-12-06 | `gitleaks` | 8.30.1（winget 源内已最新） | — | 无可用升级 |
+| 2026-12-06 | `semgrep` / `ruff` / `skillspector` | **1.188.0** / **0.17.6** / **2.13.8** | — | pip 统一升级；脚本目录已在 PATH |
+| 2026-12-06 | `specify-cli` | 0.14.3.dev0 → **1.4.9.dev0** | be0c8d6 | `uv tool upgrade`，spec-kit HEAD；`speckit-*` 11 个 skill 结构不变 |
+| 2026-12-06 | `kimi-cli` | 1.12.0 → **1.52.0** | — | uv tool，PyPI 下载慢（kimi-cli 5.4MiB + pillow 6.8MiB） |
+| 2026-12-06 | `code-review-graph` | v2.3.7 → **v2.4.0** | bbdda4b | 7 个子 skill 上游重写（`get_minimal_context_tool` 先行 + 5 次调用预算）；本地保留中文 MCP↔CLI 映射表 |
+| 2026-12-06 | `arch-grower` | `955d537` → **`8699133`** | 8699133 | 上游引入 `arch_engine` 14 模块 + basic/advanced 双模式 + `--embed` 内嵌 `.arch/scripts/`；有意排除上游 `docs/`（1.3MB 配图/看板示例） |
+| 2026-12-06 | `landing-page-design` | `ded7efc` → **`456d9e0`** | 456d9e0 | 新增 28 条命名 Text styles + 「不得编造事实」条款 + 390px 无溢出 + tagline reveal reduced-motion 回退；保留本地中文 description 与集成约定附录 |
+| 2026-12-06 | trailofbits ×4（`insecure-defaults` / `property-based-testing` / `sharp-edges` / `variant-analysis`） | 复核：与上游逐字节一致 | 149d7b2 | 上游已 plugin 化（`.claude-plugin/` + `workflows/`），本地保留扁平 SKILL.md + references 是引擎适配的主动选择 |
 | 2026-07-25 | `fast-check` 4.10.2 / `Stryker` 10.1.1 | 新增集成 | — | setup 2.3 属性测试 / qa 6.5 变异测试; 抓静态分析抓不到的逻辑错 |
 | 2026-07-25 | `CodeQL` | **移除** | — | 需 ~1GB bundle + 私有仓库要 GHAS 许可; 网络到不了 GitHub = 永久 noop |
 | 2026-07-25 | `semgrep` | 新增集成 | — | review 4.6; 自带离线规则包 10 条; Windows 需 PATH+PYTHONUTF8 |

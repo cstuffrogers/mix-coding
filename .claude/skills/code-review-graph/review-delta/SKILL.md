@@ -6,54 +6,48 @@ argument-hint: "[file or function name]"
 
 # Review Delta
 
-Perform a focused, token-efficient code review of only the changed code and its blast radius.
+Review only the changed code and its blast radius.
 
-**Token optimization:** Before starting, call `get_docs_section_tool(section_name="review-delta")` for the optimized workflow. Use ONLY changed nodes + 2-hop neighbors in context.
+## MCP vs CLI（本地追加，非上游内容）
 
-## MCP vs CLI
-
-本系统 light 模式(默认)不启用 `code-review-graph` MCP server。下方步骤写的是 MCP 工具调用;若 MCP server 未在线,用等价 CLI 命令(`uvx code-review-graph <cmd>`)拿到同样结果:
+本系统 light 模式（默认）不启用 `code-review-graph` MCP server。下文步骤写的是 MCP 工具调用；
+若 MCP server 未在线，用等价 CLI 命令拿到同样结果（`uvx code-review-graph <cmd>`）：
 
 | MCP 工具 | CLI 等价 |
-|----------|----------|
-| `build_or_update_graph_tool()` | `uvx code-review-graph update` (增量) / `build` (全量) |
-| `get_review_context_tool()` | `uvx code-review-graph detect-changes` + `impact` |
-| `query_graph_tool(pattern=...)` | `uvx code-review-graph query --pattern <p> --target <t>` |
-| `get_impact_radius_tool()` | `uvx code-review-graph impact` |
+|---|---|
+| `get_minimal_context_tool(task=…)` | `detect-changes --brief`（风险面板）/ `status` |
+| `list_graph_stats_tool()` | `status`（`--json` 出机器可读） |
+| `build_or_update_graph_tool()` | `update`（增量）/ `build`（全量） |
+| `detect_changes_tool(...)` | `detect-changes`（`--details all` 附图上下文） |
+| `get_review_context_tool()` | `impact --detail-level compact`（配合变更文件） |
+| `query_graph_tool(pattern=…, target=…)` | `query <pattern> <target>` |
+| `get_impact_radius_tool()` | `impact [--files …] [--depth N]` |
+| `get_affected_flows_tool()` | `flows` / `flow --id <ID>` |
+| `semantic_search_nodes_tool()` | `search <query> [--kind Function]` |
+| `find_large_functions_tool()` | `large-functions [--min-lines N]` |
+| `get_architecture_overview_tool()` | `architecture` |
+| `refactor_tool(mode="rename")` + `apply_refactor_tool()` | `refactor rename --old-name A --new-name B` |
 
-图库存于 `.code-review-graph/graph.db`,CLI 命令直接读库,无需 server 在线。
+⚠️ 两个语义差异，CLI 上手前必读：
+
+1. **CLI 的 `refactor rename` 直接改文件**，没有 MCP 的「先返回编辑清单、确认后再 apply」两步。
+   批量改名之前先 `git status` 留底，或先在小文件上试一次。
+2. **CLI 的 `refactor suggest` / `refactor dead_code` 只读**，与 MCP 行为一致，可放心跑。
+
+图库存于 `.code-review-graph/graph.db`，CLI 直接读库，无需 server 在线。
 
 ## Steps
 
-1. **Ensure the graph is current** by calling `build_or_update_graph_tool()` (incremental update).
+1. Call `get_minimal_context_tool(task="review changes")`. If it returns `status: not_ready`, call `build_or_update_graph_tool()` and continue.
+2. Call `detect_changes_tool(detail_level="minimal")` for risk-scored changed functions, test gaps and affected flows. Changes come from `git diff` against `HEAD~1`; if the argument names a file, pass it in `changed_files`.
+3. Call `get_review_context_tool()` (standard detail: `minimal` returns no source and no `review_guidance`) when you need source snippets for the changed areas and `review_guidance` (untested functions, wide blast radius, inheritance changes).
+4. For each untested high-risk function, confirm with `query_graph_tool(pattern="tests_for", target="<function>")`.
+5. Use `detail_level="standard"` only for a high-risk item the minimal output leaves unclear. Do not load whole files unless a snippet is not enough.
 
-2. **Get review context** by calling `get_review_context_tool()`. This returns:
-   - Changed files (auto-detected from git diff)
-   - Impacted nodes and files (blast radius)
-   - Source code snippets for changed areas
-   - Review guidance (test coverage gaps, wide impact warnings, inheritance concerns)
+## Report
 
-3. **Analyze the blast radius** by reviewing the `impacted_nodes` and `impacted_files` in the context. Focus on:
-   - Functions whose callers changed (may need signature/behavior verification)
-   - Classes with inheritance changes (Liskov substitution concerns)
-   - Files with many dependents (high-risk changes)
-
-4. **Perform the review** using the context. For each changed file:
-   - Review the source snippet for correctness, style, and potential bugs
-   - Check if impacted callers/dependents need updates
-   - Verify test coverage using `query_graph_tool(pattern="tests_for", target=<function_name>)`
-   - Flag any untested changed functions
-
-5. **Report findings** in a structured format:
-   - **Summary**: One-line overview of the changes
-   - **Risk level**: Low / Medium / High (based on blast radius)
-   - **Issues found**: Bugs, style issues, missing tests
-   - **Blast radius**: List of impacted files/functions
-   - **Recommendations**: Actionable suggestions
-
-## Advantages Over Full-Repo Review
-
-- Only sends changed + impacted code to the model (5-10x fewer tokens)
-- Automatically identifies blast radius without manual file searching
-- Provides structural context (who calls what, inheritance chains)
-- Flags untested functions automatically
+- Summary: one line
+- Risk: low, medium or high, from the blast radius
+- Issues: bugs, missing tests, style
+- Blast radius: impacted files and functions
+- Recommendations

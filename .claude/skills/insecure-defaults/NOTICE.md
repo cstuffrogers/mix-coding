@@ -48,3 +48,7 @@ likewise released under CC BY-SA 4.0 as ShareAlike requires.
 | `references/weak-crypto.json` | `792b59a3488fabe5` |
 | `references/weak-crypto.md` | `df424cfe3ba37fc6` |
 | `tests/README.md` | `f2f2c3e9334048c5` |
+
+## 2026-12-06 上游复核
+
+对齐 https://github.com/trailofbits/skills 的 `149d7b2`（main）：本目录除 `SKILL.md`（按本引擎Grep/Read 工作流改写）外，其余文件与上游逐字节一致（sha256 已比对），本次无需更新。上游后续把该 skill 插件化（`.claude-plugin/`、`workflows/`、`evals/`、`agents/`），本仓库仍以扁平 SKILL.md + references 形式保留，属有意选择。
