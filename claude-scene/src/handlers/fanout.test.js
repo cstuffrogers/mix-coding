@@ -16,10 +16,11 @@ vi.mock('node:child_process', async (importOriginal) => {
   return {
     ...actual,
     spawn: vi.fn((_cmd, _args, _opts) => {
+      // eslint-disable-next-line unicorn/prefer-event-target -- mock 模拟 Node spawn 子进程，EventEmitter 形态是生产契约
       const child = new EventEmitter();
-      child.stdout = new EventEmitter();
-      child.stderr = new EventEmitter();
-      setImmediate(() => child.emit('close', 0));
+      child.stdout = new EventEmitter(); // eslint-disable-line unicorn/prefer-event-target -- stdout 流是 EventEmitter 形态
+      child.stderr = new EventEmitter(); // eslint-disable-line unicorn/prefer-event-target -- stderr 流是 EventEmitter 形态
+      setImmediate(() => child.emit('close', 0)); // eslint-disable-line no-undef -- Node 全局，模拟子进程异步完成
       return child;
     }),
   };
@@ -40,6 +41,7 @@ let repo;
 let context;
 
 function git(args, cwd = repo) {
+  // eslint-disable-next-line sonarjs/no-os-command-from-path -- 测试辅助函数：在临时仓库执行 git，非生产路径
   return execFileSync('git', args, { cwd, encoding: 'utf-8' });
 }
 

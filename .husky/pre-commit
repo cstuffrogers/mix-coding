@@ -12,7 +12,12 @@ echo '[pre-commit] 1/4 eslint（claude-scene 严格档，--max-warnings 0）'
 (cd claude-scene && npx eslint . --max-warnings 0)
 
 echo '[pre-commit] 2/4 vitest（全量测试）'
-npm test
+# git hook 会向子进程注入 GIT_INDEX_FILE / GIT_AUTHOR_* 等仓库解析变量；测试里
+# spawn 的 git 子进程继承后，会把 git 操作引到 hook 的临时索引而非测试自建的
+# 临时仓库，导致 git 类用例系统性失败（如 fanout.test.js 的 worktree 操作、
+# run-artifacts 的 ls-files 判据）。用 env -u 只清洗 npm test 这条命令的环境，
+# 不影响后面第 4 道（它需要 GIT_INDEX_FILE 读暂存区）。
+env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_QUARANTINE_PATH -u GIT_OBJECT_DIRECTORY -u GIT_ALTERNATE_OBJECT_DIRECTORIES -u GIT_PREFIX npm test
 
 echo '[pre-commit] 3/4 死代码扫描（有死代码或扫描面塌了都非零退出）'
 npm run scan:deadcode

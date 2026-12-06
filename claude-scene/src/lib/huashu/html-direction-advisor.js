@@ -27,9 +27,7 @@ const REAL_WORLD_REFS = [
 
 export function proposeThreeDirections({ category = 'web', requirement = '' } = {}) {
   const styles = rouletteThreeDirections(category);
-  // eslint-disable-next-line sonarjs/pseudo-random -- non-cryptographic, UI variety selection
   const designer = TOP_DESIGNERS[Math.floor(Math.random() * TOP_DESIGNERS.length)];
-  // eslint-disable-next-line sonarjs/pseudo-random -- non-cryptographic, UI variety selection
   const ref = REAL_WORLD_REFS[Math.floor(Math.random() * REAL_WORLD_REFS.length)];
 
   return {

@@ -142,7 +142,8 @@ const SIMPLE_CONDITIONS = {
   // 于是 feature 2.57 / bugfix 5.95 在真项目里恒假（而且唯一会写 has_frontend_changes 的
   // gitDiffNameOnly 不在场景里）。这里补「UI 名词 + 前端扩展名」这一层。
   frontend_surface_mentioned: (ctx) =>
-    /按钮|弹窗|弹框|对话框|下拉|菜单|表单|输入框|搜索框|登录框|落地页|首页|详情页|列表页|侧栏|导航|布局|动画|滚动|点击|点了|悬浮|抽屉|tooltip|drawer|modal/i.test(ctx?.prompt || '') ||
+    /按钮|弹窗|弹框|对话框|下拉|菜单|表单|输入框|搜索框|登录框|落地页|首页/i.test(ctx?.prompt || '') ||
+    /详情页|列表页|侧栏|导航|布局|动画|滚动|点击|点了|悬浮|抽屉|tooltip|drawer|modal/i.test(ctx?.prompt || '') ||
     /[.](?:tsx|jsx|vue|svelte|astro|html?|css|scss|sass|less)(?:[\s'"`,]|$)/i.test(ctx?.prompt || ''),
 
   // 薄壳技能：SKILL.md 自带 20+ 条「老写法 → 平台原生」对照表，离线可用；
@@ -279,21 +280,34 @@ function evalLength(trimmed, ctx) {
  * `conversation_mode && frontend_involved && (user_confirmed_open_design || awesome_design_md_used)`
  * 就这么成了一个永远打不开的分支，而「条件不满足 → 跳过」看起来和正常跳过一模一样。
  */
+/**
+ * 字符状态机：返回字符 ch 对 (depth, quote) 的推进。
+ * 单独抽出：splitTopLevel 的认知复杂度来自循环内嵌的引号/括号处理，抽走后主循环只做切分。
+ */
+function stepDepth(ch, depth, quote) {
+  if (quote) {
+    return quote === ch ? { depth, quote: '' } : { depth, quote };
+  }
+  if (ch === '(' || ch === ')') {
+    const next = ch === '(' ? depth + 1 : Math.max(0, depth - 1);
+    return { depth: next, quote };
+  }
+  if (ch === "'" || ch === '"') {
+    return { depth, quote: ch };
+  }
+  return { depth, quote };
+}
+
 function splitTopLevel(expr, op) {
   const parts = [];
   let depth = 0;
   let quote = '';
   let start = 0;
   for (let i = 0; i < expr.length; i++) {
-    const ch = expr[i];
-    if (quote) {
-      if (ch === quote) quote = '';
-      continue;
-    }
-    if (ch === "'" || ch === '"') { quote = ch; continue; }
-    if (ch === '(') { depth++; continue; }
-    if (ch === ')') { depth = Math.max(0, depth - 1); continue; }
-    if (depth === 0 && expr.startsWith(op, i)) {
+    const state = stepDepth(expr[i], depth, quote);
+    depth = state.depth;
+    quote = state.quote;
+    if (depth === 0 && quote === '' && expr.startsWith(op, i)) {
       parts.push(expr.slice(start, i));
       i += op.length - 1;
       start = i + 1;
@@ -338,6 +352,7 @@ function evalClause(expr, ctx) {
 
   // 括号只做分组，不进叶子：`(A)` 与 `A` 同义。
   if (isWrappedInParens(trimmed)) {
+    // eslint-disable-next-line unicorn/no-useless-recursion -- 条件求值是树形递归（子表达式逐层裁剪），循环改写需重写整个求值器
     return evalClause(trimmed.slice(1, -1), ctx);
   }
 
@@ -496,7 +511,7 @@ function definiteVerdict(expr, ctx) {
     if (parts.includes(false)) return false;
     return parts.every((v) => v === true) ? true : null;
   }
-  if (isWrappedInParens(trimmed)) return definiteVerdict(trimmed.slice(1, -1), ctx);
+  if (isWrappedInParens(trimmed)) return definiteVerdict(trimmed.slice(1, -1), ctx); // eslint-disable-line unicorn/no-useless-recursion -- 同上：树形递归求值，循环改写需重写求值器
   let negated = false;
   let body = trimmed;
   while (body.startsWith('!')) {

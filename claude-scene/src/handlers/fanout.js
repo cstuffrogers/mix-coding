@@ -74,6 +74,17 @@ export function handleFanoutPrepare(_action, params, targetPath, context) {
  * 用 `git worktree add <path> -B <branch> <base>`（-B 强制重置，避免上次残留分支冲突）。
  * 先 prune 清理已删 worktree 元数据，再删 .fanout 目录，保证干净起点。
  */
+/**
+ * 创建失败时回滚已创建的候选 worktree：删 worktree、删分支。
+ * 单独抽出：主函数的认知复杂度来自这里嵌套的双重循环，抽走后主函数只做编排。
+ */
+function rollbackCandidates(candidates, targetPath) {
+  for (const c of candidates) {
+    try { runGit(['worktree', 'remove', '--force', c.path], targetPath); } catch { /* 已清理 */ }
+    try { runGit(['branch', '-D', c.branch], targetPath); } catch { /* 可能未建 */ }
+  }
+}
+
 export function handleFanoutCreateWorktrees(_action, params, targetPath, context) {
   const rawCount = params?.count || context?.fanoutCount || context?.asked_fanoutCount;
   const count = Math.max(1, Math.min(16, parseInt(rawCount, 10) || 3));
@@ -95,10 +106,7 @@ export function handleFanoutCreateWorktrees(_action, params, targetPath, context
       runGit(['worktree', 'add', wtPath, '-B', branch, base], targetPath);
     } catch (e) {
       // 回滚已创建的 worktree，避免残留
-      for (const c of candidates) {
-        try { runGit(['worktree', 'remove', '--force', c.path], targetPath); } catch { /* 已清理 */ }
-        try { runGit(['branch', '-D', c.branch], targetPath); } catch { /* 可能未建 */ }
-      }
+      rollbackCandidates(candidates, targetPath);
       return {
         status: 'fail',
         message: `创建候选 ${id} 的 worktree 失败：${firstLine(e.message)}${e.stderr ? `（${firstLine(e.stderr)}）` : ''}。已回滚已创建的 worktree。`,
@@ -186,7 +194,11 @@ function spawnAgent(agentCmd, prompt, cwd, id) {
     let stdout = '';
     let stderr = '';
     let done = false;
-    const finish = (result) => { if (!done) { done = true; resolve({ id, ...result }); } };
+    const finish = (result) => {
+      if (done) return;
+      done = true;
+      resolve({ id, ...result });
+    };
     const child = spawn(agentCmd, ['-p', prompt], { cwd, shell: false });
     child.stdout?.on('data', (d) => { stdout += d; });
     child.stderr?.on('data', (d) => { stderr += d; });
@@ -345,9 +357,14 @@ export function handleFanoutCompare(_action, _params, _targetPath, context) {
   ].join('\n');
 
   const nonZero = diffs.filter((d) => d.lines > 0);
-  const recommended = nonZero.length
-    ? nonZero.reduce((a, b) => (b.lines > a.lines ? b : a)).id
-    : diffs[0].id;
+  let recommended = diffs[0].id;
+  let maxLines = -1;
+  for (const d of nonZero) {
+    if (d.lines > maxLines) {
+      maxLines = d.lines;
+      recommended = d.id;
+    }
+  }
   if (context) context.fanoutRecommended = recommended;
   return {
     status: 'pass',

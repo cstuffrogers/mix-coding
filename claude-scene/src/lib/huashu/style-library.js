@@ -337,7 +337,6 @@ export function rouletteThreeDirections(category = 'web') {
   const bold = pool.filter(s => s.temp === 'bold');
   const neutral = pool.filter(s => s.temp === 'neutral');
   const quiet = pool.filter(s => s.temp === 'quiet');
-  // eslint-disable-next-line sonarjs/pseudo-random
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   return {
     A_stable: pick(quiet),

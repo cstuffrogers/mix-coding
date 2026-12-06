@@ -59,7 +59,7 @@ claude-scene start ui-polish --auto --mode ui_polish,impeccable,landing_page
 3. **Impeccable audit** — 技术质量基线扫描（a11y/perf/responsive），为后续对比建立基准
 4. **Open Design 资源清单** — Bash `ls open-design/design-systems/` + `ls open-design/design-templates/` + `ls open-design/skills/` + `ls open-design/prompt-templates/image/` + `ls open-design/prompt-templates/video/` + `ls open-design/templates/` + `ls open-design/assets/community-pets/` 列出各目录当前有哪些资源（品牌 / 设计模板 / 技能 / 图片与视频提示词模板 / 演示框架 / 吉祥物 —— 以 ls 输出为准不要写死条数）
 5. **craft 规则加载** — Read `open-design/craft/` 全部 11 个规则文件（accessibility-baseline / animation-discipline / anti-ai-slop / color / form-validation / laws-of-ux / rtl-and-bidi / state-coverage / typography / typography-hierarchy / typography-hierarchy-editorial），建立完整设计约束基准。后续所有步骤必须遵守这些规则。
-6. **Open Design 插件系统** — 🆕 Bash `ls open-design/plugins/_official/scenarios/` 列出 11 个场景插件（`od-react-export` / `od-nextjs-export` / `od-vue-export` 框架导出；`od-design-refine` 设计迭代；`od-new-generation` 设计生成）。`ls open-design/plugins/_official/atoms/` 列出 13 个原子插件（`critique-theater` / `direction-picker` / `design-extract` / `token-map` 等）。`ls open-design/plugins/_official/examples/` 列出 140 个示例模板。
+6. **Open Design 插件系统** — 🆕 Bash `ls open-design/plugins/_official/scenarios/` 列出 14 个场景插件（`od-react-export` / `od-nextjs-export` / `od-vue-export` 框架导出；`od-design-refine` 设计迭代；`od-new-generation` 设计生成）。`ls open-design/plugins/_official/atoms/` 列出 13 个原子插件（`critique-theater` / `direction-picker` / `design-extract` / `token-map` 等）。`ls open-design/plugins/_official/examples/` 列出 203 个示例模板。
 7. **Huashu brand-protocol** — 检测用户需求中是否提及品牌名 → 5 步品牌资产清单（品牌色/字体/logo/语调/目标受众）→ 输出 brand-spec.md 到 `.claude/designs/`，后续所有步骤以 brand-spec 为权威约束：
    ```bash
    node -e "import('./src/lib/huashu/brand-protocol.js').then(m => m.runProtocol({ targetPath: '<目标路径>', requirement: '<用户原始需求>' }))"
@@ -513,8 +513,8 @@ CSS/渲染性能诊断：CLS 布局偏移/未使用 CSS/合成层/Font Load 策�
 
 ### Step 2.18 — Device Frames 设备框适配
 
-使用 Open Design 5 设备框验证多设备视觉效果：
-- Bash `ls open-design/assets/frames/` 列出 5 设备框
+使用 Open Design 6 设备框验证多设备视觉效果：
+- Bash `ls open-design/assets/frames/` 列出 6 设备框
 - 对关键页面用设备框包裹截图（browser-chrome / ipad-pro / iphone-15-pro / macbook / android-pixel）
 - 验证每种设备的布局完整性、触摸目标、字号可读性
 

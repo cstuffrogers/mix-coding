@@ -31,7 +31,7 @@ step 3.5 需要人工回答：「是否需要 Open Design 开发 UI？」。没�
 5. **Impeccable audit** (`step 0.8`) — 🆕 技术质量基线扫描（a11y/perf/responsive），为新项目建立初始质量基线
 6. **Open Design 资源清单** (`step 0.85`) — 🆕 Bash `ls open-design/design-systems/` + `ls open-design/design-templates/` + `ls open-design/skills/` + `ls open-design/prompt-templates/image/` + `ls open-design/prompt-templates/video/` + `ls open-design/templates/` + `ls open-design/assets/community-pets/` 列出各目录当前有哪些资源（品牌 / 设计模板 / 技能 / 图片与视频提示词模板 / 演示框架 / 吉祥物 —— 以 ls 输出为准）
 7. **craft 规则加载** (`step 0.9`) — 🆕 Read `open-design/craft/` 全部 11 个规则文件（accessibility-baseline / animation-discipline / anti-ai-slop / color / form-validation / laws-of-ux / rtl-and-bidi / state-coverage / typography / typography-hierarchy / typography-hierarchy-editorial），建立完整设计约束基准。后续所有实现步骤必须遵守这些规则。
-8. **Open Design 插件系统** (`step 0.95`) — 🆕 Bash `ls open-design/plugins/_official/scenarios/` 列出 11 个场景插件（`od-react-export` / `od-nextjs-export` / `od-vue-export` 框架导出；`od-design-refine` 设计迭代；`od-new-generation` 设计生成）。`ls open-design/plugins/_official/atoms/` 列出 13 个原子插件（`critique-theater` / `direction-picker` / `design-extract` / `token-map` 等）。`ls open-design/plugins/_official/examples/` 列出 140 个示例模板。
+8. **Open Design 插件系统** (`step 0.95`) — 🆕 Bash `ls open-design/plugins/_official/scenarios/` 列出 14 个场景插件（`od-react-export` / `od-nextjs-export` / `od-vue-export` 框架导出；`od-design-refine` 设计迭代；`od-new-generation` 设计生成）。`ls open-design/plugins/_official/atoms/` 列出 13 个原子插件（`critique-theater` / `direction-picker` / `design-extract` / `token-map` 等）。`ls open-design/plugins/_official/examples/` 列出 203 个示例模板。
 
 ### Phase 1: 上下文收集（对话内执行）
 
@@ -64,7 +64,7 @@ Claude 直接调用 MCP 工具收集上下文（不通过 CLI 子进程）：
 21. **设计模板** (`step 3.679`) — 🆕 Bash `ls open-design/design-templates/` 看当前有哪些模板 → AskUserQuestion 选择 → Read 选中模板的 HTML/CSS，提取布局结构和组件模式
 22. **Skills 注入** (`step 3.68`) — 🆕 Bash `ls open-design/skills/` 看当前有哪些技能 → AskUserQuestion 选择 → Read 选中技能的 markdown，将其设计约束注入到后续打磨步骤
 23. **Huashu 品牌协议** (`step 3.681`) — 🆕 Bash 调用 `node -e "import('./src/lib/huashu/brand-protocol.js').then(m => m.runProtocol({...}))"` 品牌提及检测 → 5 步资产清单 → brand-spec.md
-24. **Device Frames 预览** (`step 3.682`) — 🆕 Bash `ls open-design/assets/frames/` 列出 5 设备框 → 验证多设备设计适配
+24. **Device Frames 预览** (`step 3.682`) — 🆕 Bash `ls open-design/assets/frames/` 列出 6 设备框 → 验证多设备设计适配
 25. **提示词模板** (`step 3.683`) — 🆕 Bash `ls open-design/prompt-templates/image/` + `ls open-design/prompt-templates/video/` 看当前有哪些提示词模板 → 按需用于项目 AI 素材生成
 26. **演示框架** (`step 3.684`) — 🆕 Bash `ls open-design/templates/` 列出 3 演示框架（deck-framework.html / kami-deck.html / live-artifacts）→ 选择演示框架用于项目设计演示
 27. **吉祥物选择** (`step 3.685`) — 🆕 Bash `ls open-design/assets/community-pets/` 列出 8 吉祥物（clippit/dario/dentist/nyako-shigure/slavik/tux/yelling-dario/yorha-sit-2b）→ AskUserQuestion 选择吉祥物用于加载态/空状态/引导页
@@ -132,7 +132,7 @@ Claude 直接调用 MCP 工具收集上下文（不通过 CLI 子进程）：
 | 品牌检测 | 无 | Huashu brand-protocol（品牌提及检测 → 5 步资产清单 → brand-spec.md） |
 | 原型 | 无 | Huashu prototype-builder + Playwright 验证 |
 | 打磨 | Impeccable 12 步 | Impeccable 18 步全链（新增 quieter/onboard） |
-| 设备适配 | 无 | Open Design 5 设备框验证 |
+| 设备适配 | 无 | Open Design 6 设备框验证 |
 | 吉祥物 | 无 | Open Design 8 社区吉祥物（加载态/空状态/引导页）|
 | 提示词 | 无 | Open Design 提示词模板（图片 + 视频，以 `ls` 输出为准）|
 | 演示框架 | 无 | Open Design 3 演示框架 |
